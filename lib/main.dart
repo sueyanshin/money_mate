@@ -9,6 +9,7 @@ import 'package:money_mate/features/auth/cubit/login_cubit.dart';
 import 'package:money_mate/features/auth/cubit/signup_cubit.dart';
 import 'package:money_mate/features/category/cubit/category_cubit.dart';
 import 'package:money_mate/features/transactions/cubit/add_transaction_cubit.dart';
+import 'package:money_mate/features/transactions/cubit/transactions_cubit.dart';
 import 'package:money_mate/firebase_options.dart';
 import 'package:money_mate/services/auth_service.dart';
 import 'package:money_mate/services/category_service.dart';
@@ -49,10 +50,15 @@ void setupLocator() {
     () => LoginCubit(authService: sl<AuthService>()),
   );
   sl.registerFactory<CategoryCubit>(
-    () => CategoryCubit(categoryService: sl<CategoryService>()),
+    () =>
+        CategoryCubit(categoryService: sl<CategoryService>())
+          ..listenCategories(),
   );
   sl.registerFactory<AddTransactionCubit>(
     () => AddTransactionCubit(transactionService: sl<TransactionService>()),
+  );
+  sl.registerFactory<TransactionsCubit>(
+    () => TransactionsCubit(sl<TransactionService>())..listenTransactions(),
   );
 }
 

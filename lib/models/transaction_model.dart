@@ -1,8 +1,9 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 import 'package:money_mate/models/category_model.dart';
 
-class TransactionModel {
+class TransactionModel extends Equatable {
   final String id;
   final TransactionType type;
   final double amount;
@@ -14,7 +15,7 @@ class TransactionModel {
   final DateTime dateTime;
   final String? note;
 
-  new({
+  const new({
     required this.id,
     required this.type,
     required this.amount,
@@ -27,6 +28,7 @@ class TransactionModel {
     this.note,
   });
   IconData get categoryIcon =>
+      // ignore: non_const_argument_for_const_parameter
       IconData(categoryIconCode, fontFamily: 'MaterialIcons');
   Color get categoryColor => Color(categoryColorValue);
   bool get isExpense => type == TransactionType.expense;

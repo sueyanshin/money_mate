@@ -1,0 +1,319 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:money_mate/core/extensions/snackbar_extension.dart';
+import 'package:money_mate/features/category/cubit/category_cubit.dart';
+import 'package:money_mate/models/category_model.dart';
+import 'package:money_mate/widgets/primary_button.dart';
+import 'package:money_mate/widgets/primary_text_field.dart';
+
+class AddCategoryBottomSheet extends StatefulWidget {
+  final TransactionType initialType;
+
+  const new({super.key, required this.initialType});
+
+  static Future<void> show(
+    BuildContext context, {
+    required TransactionType initialType,
+  }) {
+    final categoryCubit = context.read<CategoryCubit>();
+
+    return showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      shape: RoundedRectangleBorder(
+        borderRadius: .vertical(top: .circular(24)),
+      ),
+      builder: (_) => BlocProvider.value(
+        value: categoryCubit,
+        child: AddCategoryBottomSheet(initialType: initialType),
+      ),
+    );
+  }
+
+  @override
+  State<AddCategoryBottomSheet> createState() => _AddCategoryBottomSheetState();
+}
+
+class _AddCategoryBottomSheetState extends State<AddCategoryBottomSheet> {
+  final _nameController = TextEditingController();
+  late TransactionType _selectedType;
+  late int _selectedColorValue;
+  late IconData _selectedIcon;
+  bool _isSaving = false;
+
+  static const List<int> _presetColors = [
+    0xFF10B981, // Emerald
+    0xFF3B82F6, // Blue
+    0xFFF97316, // Orange
+    0xFFEC4899, // Pink
+    0xFF8B5CF6, // Purple
+    0xFFEF4444, // Red
+    0xFFF59E0B, // Amber
+    0xFF14B8A6, // Teal
+    0xFF6366F1, // Indigo
+    0xFF64748B, // Slate
+  ];
+
+  static const List<IconData> _presetIcons = [
+    Icons.restaurant,
+    Icons.local_cafe,
+    Icons.directions_bus,
+    Icons.local_gas_station,
+    Icons.shopping_bag,
+    Icons.shopping_cart,
+    Icons.receipt,
+    Icons.home,
+    Icons.health_and_safety,
+    Icons.fitness_center,
+    Icons.movie,
+    Icons.flight,
+    Icons.school,
+    Icons.pets,
+    Icons.work,
+    Icons.laptop,
+    Icons.savings,
+    Icons.card_giftcard,
+    Icons.subscriptions,
+    Icons.more_horiz,
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedType = widget.initialType;
+    _selectedColorValue = _presetColors.first;
+    _selectedIcon = _presetIcons.first;
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    super.dispose();
+  }
+
+  Future<void> saveCategory() async {
+    final name = _nameController.text.trim();
+
+    if (name.isEmpty) {
+      context.showSnackBar("Please enter a category name");
+      return;
+    }
+
+    setState(() {
+      _isSaving = true;
+    });
+
+    await context.read<CategoryCubit>().addCategory(
+      title: name,
+      type: _selectedType,
+      iconCodePoint: _selectedIcon.codePoint,
+      colorValue: _selectedColorValue,
+    );
+
+    if (mounted) {
+      context.pop();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+    final activeColor = Color(_selectedColorValue);
+
+    return Padding(
+      padding: .fromLTRB(20, 12, 20, 20 + bottomInset),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: .min,
+          crossAxisAlignment: .start,
+
+          children: [
+            // Drag handle
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                margin: .only(bottom: 16),
+                decoration: BoxDecoration(
+                  color: Colors.grey.shade300,
+                  borderRadius: .circular(10),
+                ),
+              ),
+            ),
+
+            // Title & live preview badge
+            Row(
+              mainAxisAlignment: .spaceBetween,
+              children: [
+                Text(
+                  "New Category",
+                  style: TextStyle(fontSize: 18, fontWeight: .bold),
+                ),
+                Container(
+                  padding: const .all(10),
+                  decoration: BoxDecoration(
+                    color: activeColor.withValues(alpha: 0.15),
+                    shape: .circle,
+                  ),
+                  child: Icon(_selectedIcon, color: activeColor, size: 24),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+
+            // Type toggle (expense/income)
+            SegmentedButton<TransactionType>(
+              segments: const [
+                ButtonSegment(
+                  value: TransactionType.expense,
+                  label: Text('Expense'),
+                  icon: Icon(Icons.arrow_circle_down),
+                ),
+                ButtonSegment(
+                  value: TransactionType.income,
+                  label: Text('Icome'),
+                  icon: Icon(Icons.arrow_circle_up),
+                ),
+              ],
+              selected: {_selectedType},
+              onSelectionChanged: (newSelection) {
+                setState(() {
+                  _selectedType = newSelection.first;
+                });
+              },
+            ),
+
+            const SizedBox(height: 16),
+
+            // Category Name Field
+            PrimaryTextField(
+              controller: _nameController,
+              label: "Category Name",
+              hint: "e.g. Coffee, Rent, Freelance",
+              prefixIcon: _selectedIcon,
+            ),
+
+            const SizedBox(height: 20),
+
+            // Color picker
+            Text(
+              "Select Color",
+              style: TextStyle(fontSize: 14, fontWeight: .bold),
+            ),
+            const SizedBox(height: 10),
+            SizedBox(
+              height: 44,
+
+              child: ListView.separated(
+                scrollDirection: .horizontal,
+                itemCount: _presetColors.length,
+                separatorBuilder: (_, _) => const SizedBox(width: 12),
+                itemBuilder: (context, index) {
+                  final colorVal = _presetColors[index];
+                  final isSelected = colorVal == _selectedColorValue;
+
+                  return GestureDetector(
+                    onTap: () {
+                      setState(() {
+                        _selectedColorValue = colorVal;
+                      });
+                    },
+
+                    child: Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: Color(colorVal),
+                        borderRadius: .circular(12),
+                        border: isSelected
+                            ? Border.all(color: Colors.black12, width: 2.5)
+                            : null,
+                      ),
+                      child: isSelected
+                          ? const Icon(
+                              Icons.check,
+                              color: Colors.white,
+                              size: 20,
+                            )
+                          : null,
+                    ),
+                  );
+                },
+              ),
+            ),
+
+            const SizedBox(height: 20),
+
+            // Icon picker
+            const Text(
+              "Select Icon",
+              style: TextStyle(fontSize: 14, fontWeight: .bold),
+            ),
+            const SizedBox(height: 10),
+
+            GridView.builder(
+              shrinkWrap: true,
+              physics: NeverScrollableScrollPhysics(),
+              itemCount: _presetIcons.length,
+
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 5,
+                mainAxisSpacing: 10,
+                crossAxisSpacing: 10,
+              ),
+              itemBuilder: (context, index) {
+                final icon = _presetIcons[index];
+                final isSelected = icon == _selectedIcon;
+
+                return InkWell(
+                  borderRadius: .circular(14),
+                  onTap: () {
+                    setState(() {
+                      _selectedIcon = icon;
+                    });
+                  },
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: isSelected
+                          ? activeColor.withValues(alpha: 0.15)
+                          : Colors.grey.shade100,
+                      borderRadius: .circular(14),
+                      border: .all(
+                        color: isSelected ? activeColor : Colors.transparent,
+                        width: 1.5,
+                      ),
+                    ),
+                    child: Icon(
+                      icon,
+                      color: isSelected ? activeColor : Colors.black87,
+                      size: 24,
+                    ),
+                  ),
+                );
+              },
+            ),
+            const SizedBox(height: 24),
+
+            // Create Button
+            ValueListenableBuilder(
+              valueListenable: _nameController,
+              builder: (context, value, _) {
+                final isDisabled = value.text.trim().isEmpty || _isSaving;
+
+                return SizedBox(
+                  width: double.infinity,
+                  child: PrimaryButton(
+                    label: _isSaving ? "Creating..." : "Create Category",
+                    onPressed: isDisabled ? null : saveCategory,
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

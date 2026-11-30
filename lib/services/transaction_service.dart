@@ -16,9 +16,9 @@ class TransactionService {
     return _firestore.collection("users").doc(uid).collection("transactions");
   }
 
-  Stream<List<TransactionModel>> getAllTransactions() {
+  Stream<List<TransactionModel>> watchTransactions() {
     return _userTransactionRef
-        .orderBy("datetime", descending: true)
+        .orderBy("dateTime", descending: true)
         .snapshots()
         .map(
           (snapshot) => snapshot.docs

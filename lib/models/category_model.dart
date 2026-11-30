@@ -23,6 +23,7 @@ class CategoryModel extends Equatable {
     required this.isDefault,
   });
 
+  // ignore: non_const_argument_for_const_parameter
   IconData get icon => IconData(iconCodePoint, fontFamily: 'MaterialIcons');
   Color get color => Color(colorValue);
 
@@ -31,8 +32,8 @@ class CategoryModel extends Equatable {
       'name': name,
       // 'subtitle': subtitle,
       'type': type.name,
-      'iconKey': iconCodePoint,
-      'colorHex': colorValue,
+      'iconCodePoint': iconCodePoint,
+      'colorValue': colorValue,
       'isDefault': isDefault,
     };
   }
@@ -50,8 +51,8 @@ class CategoryModel extends Equatable {
         (e) => e.name == data['type'],
         orElse: () => TransactionType.expense,
       ),
-      iconCodePoint: data['iconKey'] ?? Icons.category.codePoint,
-      colorValue: data['colorHex'] ?? 0xFF6B7280,
+      iconCodePoint: data['iconCodePoint'] ?? Icons.category.codePoint,
+      colorValue: data['colorValue'] ?? 0xFF6B7280,
       isDefault: data['isDefault'] ?? false,
     );
   }

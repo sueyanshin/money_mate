@@ -6,6 +6,7 @@ import 'package:money_mate/core/extensions/snackbar_extension.dart';
 import 'package:money_mate/core/theme/app_colors.dart';
 import 'package:money_mate/features/category/cubit/category_cubit.dart';
 import 'package:money_mate/features/category/cubit/category_state.dart';
+import 'package:money_mate/features/transactions/add_category_bottom_sheet.dart';
 import 'package:money_mate/features/transactions/cubit/add_transaction_cubit.dart';
 import 'package:money_mate/features/transactions/cubit/add_transaction_state.dart';
 import 'package:money_mate/features/transactions/widgets/amount_text_field_card.dart';
@@ -202,7 +203,12 @@ class __AddTransactionViewState extends State<_AddTransactionView> {
                         ),
                       ),
                       TextButton(
-                        onPressed: () {},
+                        onPressed: () {
+                          AddCategoryBottomSheet.show(
+                            context,
+                            initialType: txState.type,
+                          );
+                        },
                         child: Text(
                           "Add New",
                           style: TextStyle(fontWeight: .bold, fontSize: 14),

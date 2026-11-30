@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:money_mate/core/theme/app_colors.dart';
 
 class EmptyView extends StatelessWidget {
-  const new({super.key});
+  final String? message;
+  const new({super.key, this.message});
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +32,7 @@ class EmptyView extends StatelessWidget {
               style: theme.textTheme.titleLarge!.copyWith(fontSize: 20),
             ),
             Text(
-              "You haven't recorded any expenses or income. Keep your finances clear and organized by adding your first record.",
+              message ?? "You haven't recorded any expenses or income. Keep your finances clear and organized by adding your first record.",
               textAlign: .center,
             ),
           ],
