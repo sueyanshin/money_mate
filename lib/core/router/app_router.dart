@@ -9,6 +9,7 @@ import 'package:money_mate/features/transactions/add_transaction_page.dart';
 import 'package:money_mate/features/transactions/transcations_page.dart';
 import 'package:money_mate/core/router/go_router_refresh_stream.dart';
 import 'package:money_mate/main.dart';
+import 'package:money_mate/models/transaction_model.dart';
 import 'package:money_mate/services/auth_service.dart';
 
 class AppRouter {
@@ -39,7 +40,10 @@ class AppRouter {
       GoRoute(path: '/signup', builder: (context, state) => const SignupPage()),
       GoRoute(
         path: '/add-transaction',
-        builder: (context, state) => AddTransactionPage(),
+        builder: (context, state) {
+          final transaction = state.extra as TransactionModel?;
+          return AddTransactionPage(transaction: transaction);
+        },
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {

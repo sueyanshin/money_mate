@@ -26,8 +26,6 @@ class TransactionsLoaded extends TransactionsState {
 
   // filter by selected month
   List<TransactionModel> get monthlyTransactions {
-    print("selected month: ${selectedMonth.month}");
-
     return allTransactions.where((t) {
       final localDate = t.dateTime.toLocal();
 

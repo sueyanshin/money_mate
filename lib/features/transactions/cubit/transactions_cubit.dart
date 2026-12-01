@@ -26,8 +26,6 @@ class TransactionsCubit extends Cubit<TransactionsState> {
         final currentFilter = state is TransactionsLoaded
             ? (state as TransactionsLoaded).filterType
             : null;
-
-        print("Total from DB: ${transactions.length}");
         emit(
           TransactionsLoaded(
             allTransactions: transactions,
@@ -78,9 +76,9 @@ class TransactionsCubit extends Cubit<TransactionsState> {
     }
   }
 
-  Future<void> deleteTransaction(TransactionModel transaction) async {
+  Future<void> deleteTransaction(String id) async {
     try {
-      await _transactionService.deleteTransaction(transaction);
+      await _transactionService.deleteTransaction(id);
     } catch (e) {
       emit(TransactionError(e.toString().replaceFirst("Exception: ", "")));
     }

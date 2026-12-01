@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:money_mate/core/theme/app_colors.dart';
+import 'package:money_mate/features/transactions/cubit/transaction_detail_sheet.dart';
 import 'package:money_mate/features/transactions/cubit/transactions_cubit.dart';
 import 'package:money_mate/features/transactions/cubit/transactions_state.dart';
 import 'package:money_mate/main.dart';
@@ -43,7 +44,6 @@ class _TransactionsView extends StatelessWidget {
     final currencyFormat = NumberFormat('#,##0.##');
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF6F8FA),
       body: SafeArea(
         child: BlocBuilder<TransactionsCubit, TransactionsState>(
           builder: (context, state) {
@@ -66,12 +66,12 @@ class _TransactionsView extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: .start,
                       children: [
-                        const Text(
+                        Text(
                           'Transactions',
                           style: TextStyle(
                             fontSize: 24,
                             fontWeight: .bold,
-                            color: Color(0xFF0F172A),
+                            color: AppColors.textPrimary,
                           ),
                         ),
                         const SizedBox(height: 2),
@@ -133,7 +133,7 @@ class _TransactionsView extends StatelessWidget {
                                     style: TextStyle(
                                       fontSize: 16,
                                       fontWeight: .bold,
-                                      color: Color(0xFF0F172A),
+                                      color: AppColors.textPrimary,
                                     ),
                                   ),
                                 ],
@@ -230,7 +230,7 @@ class _TransactionsView extends StatelessWidget {
                   ),
                 ),
 
-                // Hint bar
+                // Hint
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: .fromLTRB(16, 4, 16, 4),
@@ -351,7 +351,10 @@ class _TransactionsView extends StatelessWidget {
                                   return _GroupTransactionRow(
                                     transaction: tx,
                                     currencyFormat: currencyFormat,
-                                    onTap: () {},
+                                    onTap: () => TransactionDetailSheet.show(
+                                      context,
+                                      tx,
+                                    ),
                                   );
                                 },
                               ),
@@ -491,6 +494,7 @@ class _GroupTransactionRow extends StatelessWidget {
               ),
               child: Icon(
                 IconData(
+                  // ignore: non_const_argument_for_const_parameter
                   transaction.categoryIconCode,
                   fontFamily: 'MaterialIcons',
                 ),

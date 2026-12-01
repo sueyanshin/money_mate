@@ -45,9 +45,9 @@ class TransactionService {
     }
   }
 
-  Future<void> deleteTransaction(TransactionModel transaction) async {
+  Future<void> deleteTransaction(String id) async {
     try {
-      await _userTransactionRef.doc(transaction.id).delete();
+      await _userTransactionRef.doc(id).delete();
     } on FirebaseException catch (e) {
       throw Exception(e.message ?? "Failed to delete transaction");
     }

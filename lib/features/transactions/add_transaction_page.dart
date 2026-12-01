@@ -14,26 +14,36 @@ import 'package:money_mate/features/transactions/widgets/category_card.dart';
 import 'package:money_mate/features/transactions/widgets/transaction_type_item.dart';
 import 'package:money_mate/main.dart';
 import 'package:money_mate/models/category_model.dart';
+import 'package:money_mate/models/transaction_model.dart';
+import 'package:money_mate/services/transaction_service.dart';
 import 'package:money_mate/widgets/primary_button.dart';
 import 'package:money_mate/widgets/primary_text_field.dart';
 
 class AddTransactionPage extends StatelessWidget {
-  const new({super.key});
+  final TransactionModel? transaction;
+  const new({super.key, this.transaction});
 
   @override
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
-        BlocProvider(create: (_) => sl<AddTransactionCubit>()),
+        // BlocProvider(create: (_) => sl<AddTransactionCubit>()),
+        BlocProvider(
+          create: (_) => AddTransactionCubit(
+            transactionService: sl<TransactionService>(),
+            existingTransaction: transaction,
+          ),
+        ),
         BlocProvider(create: (_) => sl<CategoryCubit>()),
       ],
-      child: _AddTransactionView(),
+      child: _AddTransactionView(existingTransaction: transaction),
     );
   }
 }
 
 class _AddTransactionView extends StatefulWidget {
-  const new();
+  final TransactionModel? existingTransaction;
+  const new({required this.existingTransaction});
 
   @override
   State<_AddTransactionView> createState() => __AddTransactionViewState();
@@ -49,7 +59,17 @@ class __AddTransactionViewState extends State<_AddTransactionView> {
   @override
   void initState() {
     super.initState();
-    _dateController.text = DateFormat("MMM d, yyyy").format(DateTime.now());
+    final tx = widget.existingTransaction;
+    if (tx != null) {
+      _titleController.text = tx.title;
+      _amountController.text = tx.amount % 1 == 0
+          ? tx.amount.toInt().toString()
+          : tx.amount.toString();
+      _noteController.text = tx.note ?? "";
+      _dateController.text = DateFormat("MMM d, yyyy").format(tx.dateTime);
+    } else {
+      _dateController.text = DateFormat("MMM d, yyyy").format(DateTime.now());
+    }
   }
 
   @override
@@ -119,7 +139,13 @@ class __AddTransactionViewState extends State<_AddTransactionView> {
         final isSubmitting = txState.status == AddTransactionStatus.submitting;
 
         return Scaffold(
-          appBar: AppBar(title: Text('Add Transaction')),
+          appBar: AppBar(
+            title: Text(
+              widget.existingTransaction != null
+                  ? 'Edit Transaction'
+                  : 'Add Transaction',
+            ),
+          ),
           body: SingleChildScrollView(
             padding: .symmetric(horizontal: 16),
             child: Form(
@@ -273,6 +299,7 @@ class __AddTransactionViewState extends State<_AddTransactionView> {
                           PrimaryTextField(
                             controller: _titleController,
                             label: "Title",
+
                             hint: "City Mart Groceries",
                             prefixIcon: Icons.shopping_bag_outlined,
                             validator: (value) {
@@ -306,7 +333,11 @@ class __AddTransactionViewState extends State<_AddTransactionView> {
                   SizedBox(
                     width: double.infinity,
                     child: PrimaryButton(
-                      label: isSubmitting ? "Saving..." : 'Save Transaction',
+                      label: isSubmitting
+                          ? "Saving..."
+                          : (widget.existingTransaction != null)
+                          ? 'Update Transaction'
+                          : 'Save Transaction',
                       onPressed: isSubmitting ? null : _onSave,
                     ),
                   ),

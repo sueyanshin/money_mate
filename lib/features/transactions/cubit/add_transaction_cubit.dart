@@ -7,15 +7,34 @@ import 'package:money_mate/services/transaction_service.dart';
 
 class AddTransactionCubit extends Cubit<AddTransactionState> {
   final TransactionService _transactionService;
+  final TransactionModel? existingTransaction;
 
-  new({required this._transactionService})
+  bool get isEditing => existingTransaction != null;
+
+  new({required this._transactionService, this.existingTransaction})
     : super(
         AddTransactionState(
-          type: TransactionType.expense,
-          selectedCategory: DefaultCategories.expense.first,
-          dateTime: DateTime.now(),
+          type: existingTransaction?.type ?? TransactionType.expense,
+          selectedCategory: existingTransaction != null
+              ? _findCategoryFromTransaction(existingTransaction)
+              : DefaultCategories.expense.first,
+          dateTime: existingTransaction?.dateTime ?? DateTime.now(),
         ),
       );
+
+  static CategoryModel _findCategoryFromTransaction(TransactionModel tx) {
+    final match = DefaultCategories.all.where((c) => c.id == tx.id);
+    if (match.isNotEmpty) return match.first;
+
+    return CategoryModel(
+      id: tx.categoryId,
+      name: tx.categoryName,
+      type: tx.type,
+      iconCodePoint: tx.categoryIconCode,
+      colorValue: tx.categoryColorValue,
+      isDefault: false,
+    );
+  }
 
   void changeType(TransactionType newType, {CategoryModel? fallbackCategory}) {
     if (state.type == newType) return;
@@ -72,7 +91,7 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
     try {
       final category = state.selectedCategory;
       final transaction = TransactionModel(
-        id: '',
+        id: existingTransaction?.id ?? '',
         type: state.type,
         amount: amount,
         categoryId: category.id,
@@ -84,7 +103,11 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
         note: note,
       );
 
-      await _transactionService.addTransactions(transaction);
+      if (isEditing) {
+        await _transactionService.updateTransaction(transaction);
+      } else {
+        await _transactionService.addTransactions(transaction);
+      }
       emit(state.copyWith(status: AddTransactionStatus.success));
     } catch (e) {
       emit(
