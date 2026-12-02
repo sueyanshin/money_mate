@@ -73,6 +73,43 @@ class TransactionsLoaded extends TransactionsState {
     return grouped;
   }
 
+  // NET balance across all transactions
+  double get totalBalance => allTransactions.fold<double>(
+    0.0,
+    (sum, tx) =>
+        tx.type == TransactionType.income ? sum + tx.amount : sum - tx.amount,
+  );
+
+  /// Calender month's income & expense
+  double get currentMonthIncome {
+    final now = DateTime.now();
+    return allTransactions
+        .where(
+          (t) =>
+              t.type == TransactionType.income &&
+              t.dateTime.year == now.year &&
+              t.dateTime.month == now.month,
+        )
+        .fold(0.0, (sum, t) => sum + t.amount);
+  }
+
+  /// Calender month's income & expense
+  double get currentMonthExpense {
+    final now = DateTime.now();
+    return allTransactions
+        .where(
+          (t) =>
+              t.type == TransactionType.expense &&
+              t.dateTime.year == now.year &&
+              t.dateTime.month == now.month,
+        )
+        .fold(0.0, (sum, t) => sum + t.amount);
+  }
+
+  /// Latest 5 transactions across all dates
+  List<TransactionModel> get recentTransactions =>
+      allTransactions.take(5).toList();
+
   TransactionsLoaded copyWith({
     List<TransactionModel>? allTransactions,
     DateTime? selectedMonth,

@@ -1,13 +1,48 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:money_mate/core/theme/app_colors.dart';
+import 'package:money_mate/features/transactions/cubit/transaction_detail_sheet.dart';
+import 'package:money_mate/features/transactions/cubit/transactions_cubit.dart';
+import 'package:money_mate/features/transactions/cubit/transactions_state.dart';
+import 'package:money_mate/main.dart';
+import 'package:money_mate/services/auth_service.dart';
+import 'package:money_mate/widgets/empty_view.dart';
+import 'package:money_mate/widgets/error_view.dart';
+import 'package:money_mate/widgets/loading_view.dart';
+import 'package:money_mate/widgets/transaction_row.dart';
 
 class HomePage extends StatelessWidget {
   const new({super.key});
 
   @override
   Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (context) => sl<TransactionsCubit>(),
+      child: _HomeView(),
+    );
+  }
+}
+
+class _HomeView extends StatelessWidget {
+  const new();
+
+  String _getGreeting() {
+    final hour = DateTime.now().hour;
+    if (hour < 12) return 'Good Morning';
+    if (hour < 17) return 'Good Afternoon';
+    return 'Good Evening';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final currencyFormat = NumberFormat('#,##0.##');
+    final user = sl<AuthService>().currentUser;
+    final displayName = (user?.displayName?.isNotEmpty == true)
+        ? user!.displayName!
+        : (user?.email?.split('@').first ?? "MoneyMate User");
     return Scaffold(
-      backgroundColor: AppColors.surfaceContainer,
       appBar: AppBar(
         title: Row(
           children: [
@@ -17,9 +52,297 @@ class HomePage extends StatelessWidget {
           ],
         ),
       ),
-      body: Column(children: [
-        ],
+      body: SafeArea(
+        child: BlocBuilder<TransactionsCubit, TransactionsState>(
+          builder: (context, state) {
+            if (state is TransactionsLoading || state is TransactionsInitial) {
+              return LoadingView();
+            }
+            if (state is TransactionError) {
+              return ErrorView();
+            }
+
+            final loaded = state as TransactionsLoaded;
+            final recent = loaded.recentTransactions;
+
+            return CustomScrollView(
+              slivers: [
+                // Top Greeting Header
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+                    child: Column(
+                      crossAxisAlignment: .start,
+                      children: [
+                        Text(
+                          "${_getGreeting()}, $displayName",
+                          style: TextStyle(
+                            fontSize: 17,
+                            fontWeight: .bold,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text('Here is your financial overview.'),
+                      ],
+                    ),
+                  ),
+                ),
+
+                // Hero Balance Card
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                    child: Container(
+                      padding: .all(20),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [
+                            AppColors.primary,
+                            AppColors.primary.withValues(alpha: 0.85),
+                          ],
+                          begin: .topLeft,
+                          end: .bottomRight,
+                        ),
+                        borderRadius: .circular(24),
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppColors.primary.withValues(alpha: 0.25),
+                            blurRadius: 16,
+                            offset: const Offset(0, 8),
+                          ),
+                        ],
+                      ),
+                      child: Column(
+                        mainAxisAlignment: .start,
+                        children: [
+                          Row(
+                            mainAxisAlignment: .spaceBetween,
+                            children: [
+                              Text(
+                                'Total Balance',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: .w500,
+                                  color: Colors.white,
+                                ),
+                              ),
+                              Container(
+                                padding: .symmetric(
+                                  horizontal: 10,
+                                  vertical: 4,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withValues(alpha: 0.18),
+                                  borderRadius: .circular(20),
+                                ),
+                                child: Text(
+                                  DateFormat('MMMM yyyy')
+                                      .format(DateTime.now()),
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: .w600,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            'MMK ${currencyFormat.format(loaded.totalBalance)}',
+                            style: TextStyle(
+                              fontSize: 30,
+                              fontWeight: .bold,
+                              color: Colors.white,
+                              letterSpacing: -0.5,
+                            ),
+                          ),
+                          const SizedBox(height: 20),
+
+                          // Monthly Income & Expense Row inside Hero Card
+                          Container(
+                            padding: .all(14),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.14),
+                              borderRadius: .circular(16),
+                            ),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: _HeroStatItem(
+                                    label: "Income \n(This month)",
+                                    amount:
+                                        '${currencyFormat.format(loaded.currentMonthIncome)} ks',
+                                    icon: Icons.arrow_downward_outlined,
+                                    iconBgColor: const Color(0xFFECFDF5),
+                                    iconColor: const Color(0xFF059669),
+                                  ),
+                                ),
+                                Container(
+                                  width: 1,
+                                  height: 36,
+                                  margin: .symmetric(horizontal: 10),
+                                  color: Colors.white.withValues(alpha: 0.25),
+                                ),
+                                Expanded(
+                                  child: _HeroStatItem(
+                                    label: 'Expense\n(This month)',
+                                    amount:
+                                        "${currencyFormat.format(loaded.currentMonthIncome)} ks",
+                                    icon: Icons.arrow_upward_outlined,
+                                    iconBgColor: const Color(0xFFFEF2F2),
+                                    iconColor: const Color(0xFFDC2626),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+
+                // Recent Transaction Header
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
+                    child: Row(
+                      mainAxisAlignment: .spaceBetween,
+                      children: [
+                        Text(
+                          "Recent Transactions",
+                          style: TextStyle(
+                            fontSize: 17,
+                            fontWeight: .bold,
+                            color: Color(0xFF0F172A),
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: () => context.go("/transactions"),
+                          child: Text(
+                            "See All",
+                            style: TextStyle(
+                              fontWeight: .w600,
+                              fontSize: 13,
+                              color: AppColors.primary,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+
+                // recent transaction list
+                if (recent.isEmpty)
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                      child: EmptyView(),
+                    ),
+                  )
+                else
+                  SliverPadding(
+                    padding: const EdgeInsetsGeometry.fromLTRB(16, 0, 16, 90),
+
+                    sliver: SliverToBoxAdapter(
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: .circular(18),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.02),
+                              blurRadius: 8,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        child: ListView.separated(
+                          shrinkWrap: true,
+                          physics: NeverScrollableScrollPhysics(),
+                          separatorBuilder: (_, _) => Divider(
+                            height: 1,
+                            indent: 68,
+                            endIndent: 16,
+                            color: Colors.grey.shade100,
+                          ),
+                          itemCount: recent.length,
+                          itemBuilder: (context, index) {
+                            final tx = recent[index];
+                            return TransactionRow(
+                              transaction: tx,
+                              currencyFormat: currencyFormat,
+                              showMonthAndDay: true,
+                              onTap: () =>
+                                  TransactionDetailSheet.show(context, tx),
+                            );
+                          },
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            );
+          },
+        ),
       ),
+    );
+  }
+}
+
+class _HeroStatItem extends StatelessWidget {
+  final String label;
+  final String amount;
+  final IconData icon;
+  final Color iconBgColor;
+  final Color iconColor;
+
+  const new({
+    required this.label,
+    required this.amount,
+    required this.icon,
+    required this.iconBgColor,
+    required this.iconColor,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Container(
+          padding: const .all(7),
+          decoration: BoxDecoration(color: iconBgColor, shape: .circle),
+          child: Icon(icon, color: iconColor),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: .start,
+            children: [
+              Text(
+                label,
+                maxLines: 2,
+                overflow: .ellipsis,
+                style: TextStyle(color: Colors.white.withValues(alpha: 0.85)),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                amount,
+                maxLines: 1,
+                overflow: .ellipsis,
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: .bold,
+                  color: Colors.white,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

@@ -107,6 +107,7 @@ class TransactionDetailSheet extends StatelessWidget {
             ),
             child: Icon(
               IconData(
+                // ignore: non_const_argument_for_const_parameter
                 transaction.categoryIconCode,
                 fontFamily: 'MaterialIcons',
               ),

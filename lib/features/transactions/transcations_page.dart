@@ -11,6 +11,7 @@ import 'package:money_mate/models/transaction_model.dart';
 import 'package:money_mate/widgets/empty_view.dart';
 import 'package:money_mate/widgets/error_view.dart';
 import 'package:money_mate/widgets/loading_view.dart';
+import 'package:money_mate/widgets/transaction_row.dart';
 
 class TranscationsPage extends StatelessWidget {
   const new({super.key});
@@ -268,9 +269,12 @@ class _TransactionsView extends StatelessWidget {
                 if (dateKeys.isEmpty)
                   SliverFillRemaining(
                     hasScrollBody: false,
-                    child: EmptyView(
-                      message:
-                          "No transactions in ${DateFormat("MMMM yyyy").format(loaded.selectedMonth)}",
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+                      child: EmptyView(
+                        message:
+                            "No transactions in ${DateFormat("MMMM yyyy").format(loaded.selectedMonth)}",
+                      ),
                     ),
                   )
                 else
@@ -348,7 +352,7 @@ class _TransactionsView extends StatelessWidget {
                                 itemCount: dayTransactions.length,
                                 itemBuilder: (context, txIndex) {
                                   final tx = dayTransactions[txIndex];
-                                  return _GroupTransactionRow(
+                                  return TransactionRow(
                                     transaction: tx,
                                     currencyFormat: currencyFormat,
                                     onTap: () => TransactionDetailSheet.show(
