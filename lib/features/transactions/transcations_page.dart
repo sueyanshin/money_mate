@@ -5,9 +5,7 @@ import 'package:money_mate/core/theme/app_colors.dart';
 import 'package:money_mate/features/transactions/cubit/transaction_detail_sheet.dart';
 import 'package:money_mate/features/transactions/cubit/transactions_cubit.dart';
 import 'package:money_mate/features/transactions/cubit/transactions_state.dart';
-import 'package:money_mate/main.dart';
 import 'package:money_mate/models/category_model.dart';
-import 'package:money_mate/models/transaction_model.dart';
 import 'package:money_mate/widgets/empty_view.dart';
 import 'package:money_mate/widgets/error_view.dart';
 import 'package:money_mate/widgets/loading_view.dart';
@@ -16,17 +14,17 @@ import 'package:money_mate/widgets/transaction_row.dart';
 class TranscationsPage extends StatelessWidget {
   const new({super.key});
 
-  @override
-  Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => sl<TransactionsCubit>()..listenTransactions(),
-      child: _TransactionsView(),
-    );
-  }
-}
+  //   @override
+  //   Widget build(BuildContext context) {
+  //     return BlocProvider(
+  //       create: (context) => sl<TransactionsCubit>()..listenTransactions(),
+  //       child: _TransactionsView(),
+  //     );
+  //   }
+  // }
 
-class _TransactionsView extends StatelessWidget {
-  const new();
+  // class _TransactionsView extends StatelessWidget {
+  //   const new();
 
   String _formatDateHeader(DateTime date) {
     final now = DateTime.now();
@@ -460,133 +458,6 @@ class _SegmentTab extends StatelessWidget {
             fontWeight: .bold,
             color: isSelected ? Colors.white : const Color(0xFF475569),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _GroupTransactionRow extends StatelessWidget {
-  final TransactionModel transaction;
-  final NumberFormat currencyFormat;
-  final VoidCallback onTap;
-
-  const new({
-    required this.transaction,
-    required this.currencyFormat,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final isExpense = transaction.type == TransactionType.expense;
-    final badgeColor = Color(transaction.categoryColorValue);
-
-    return InkWell(
-      onTap: onTap,
-      borderRadius: .circular(18),
-      child: Padding(
-        padding: .symmetric(horizontal: 14, vertical: 14),
-        child: Row(
-          children: [
-            Container(
-              width: 42,
-              height: 42,
-              decoration: BoxDecoration(
-                color: badgeColor.withValues(alpha: 0.14),
-                borderRadius: .circular(12),
-              ),
-              child: Icon(
-                IconData(
-                  // ignore: non_const_argument_for_const_parameter
-                  transaction.categoryIconCode,
-                  fontFamily: 'MaterialIcons',
-                ),
-                color: badgeColor,
-                size: 20,
-              ),
-            ),
-            const SizedBox(width: 12),
-
-            // title & note
-            Expanded(
-              child: Column(
-                crossAxisAlignment: .start,
-                children: [
-                  Text(
-                    transaction.title,
-                    maxLines: 1,
-                    overflow: .ellipsis,
-                    style: TextStyle(
-                      fontWeight: .w600,
-                      color: Color(0xFF0F172A),
-                    ),
-                  ),
-                  const SizedBox(height: 5),
-
-                  Row(
-                    children: [
-                      // soft tinted category chip
-                      Container(
-                        padding: .symmetric(horizontal: 8, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: badgeColor.withValues(alpha: 0.14),
-                          borderRadius: .circular(6),
-                        ),
-                        child: Text(
-                          transaction.categoryName,
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: .w600,
-                            color: badgeColor,
-                          ),
-                        ),
-                      ),
-
-                      if (transaction.note != null &&
-                          transaction.note!.isNotEmpty) ...[
-                        const SizedBox(width: 6),
-
-                        Expanded(
-                          child: Text(
-                            transaction.note.toString(),
-                            maxLines: 1,
-                            overflow: .ellipsis,
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: AppColors.textMuted,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 10),
-            // (right) amount and time
-            Column(
-              crossAxisAlignment: .end,
-              children: [
-                Text(
-                  "${isExpense ? '-' : '+'} MMK ${currencyFormat.format(transaction.amount)}",
-
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: .bold,
-                    color: isExpense ? AppColors.expense : AppColors.success,
-                  ),
-                ),
-
-                const SizedBox(height: 4),
-                Text(
-                  DateFormat('h:mm a').format(transaction.dateTime),
-                  style: TextStyle(fontSize: 11, color: AppColors.textMuted),
-                ),
-              ],
-            ),
-          ],
         ),
       ),
     );

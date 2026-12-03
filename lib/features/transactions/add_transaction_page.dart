@@ -27,7 +27,6 @@ class AddTransactionPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
-        // BlocProvider(create: (_) => sl<AddTransactionCubit>()),
         BlocProvider(
           create: (_) => AddTransactionCubit(
             transactionService: sl<TransactionService>(),
@@ -168,7 +167,7 @@ class __AddTransactionViewState extends State<_AddTransactionView> {
                             Expanded(
                               child: TransactionTypeItem(
                                 title: 'Expense',
-                                icon: Icons.arrow_circle_down,
+                                icon: Icons.arrow_circle_up,
                                 backgroundColor: isExpense
                                     ? AppColors.expense
                                     : AppColors.blueBg,
@@ -185,7 +184,7 @@ class __AddTransactionViewState extends State<_AddTransactionView> {
                             Expanded(
                               child: TransactionTypeItem(
                                 title: 'Income',
-                                icon: Icons.arrow_circle_up,
+                                icon: Icons.arrow_circle_down,
                                 backgroundColor: !isExpense
                                     ? AppColors.primary
                                     : Colors.blue.shade200.withValues(

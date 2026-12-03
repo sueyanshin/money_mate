@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:money_mate/core/router/app_router.dart';
 import 'package:money_mate/core/theme/app_theme.dart';
@@ -57,7 +58,7 @@ void setupLocator() {
   sl.registerFactory<AddTransactionCubit>(
     () => AddTransactionCubit(transactionService: sl<TransactionService>()),
   );
-  sl.registerFactory<TransactionsCubit>(
+  sl.registerLazySingleton<TransactionsCubit>(
     () => TransactionsCubit(sl<TransactionService>())..listenTransactions(),
   );
 }
@@ -75,11 +76,16 @@ class Main extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp.router(
-      routerConfig: AppRouter.router,
-      title: 'Money Mate',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.lightTheme,
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(lazy: false, create: (context) => sl<TransactionsCubit>()),
+      ],
+      child: MaterialApp.router(
+        routerConfig: AppRouter.router,
+        title: 'Money Mate',
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.lightTheme,
+      ),
     );
   }
 }

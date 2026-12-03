@@ -16,17 +16,17 @@ import 'package:money_mate/widgets/transaction_row.dart';
 class HomePage extends StatelessWidget {
   const new({super.key});
 
-  @override
-  Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => sl<TransactionsCubit>(),
-      child: _HomeView(),
-    );
-  }
-}
+  //   @override
+  //   Widget build(BuildContext context) {
+  //     return BlocProvider(
+  //       create: (context) => sl<TransactionsCubit>(),
+  //       child: _HomeView(),
+  //     );
+  //   }
+  // }
 
-class _HomeView extends StatelessWidget {
-  const new();
+  // class _HomeView extends StatelessWidget {
+  //   const new();
 
   String _getGreeting() {
     final hour = DateTime.now().hour;
