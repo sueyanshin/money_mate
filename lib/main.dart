@@ -25,7 +25,10 @@ void setupLocator() {
 
   // Services
   sl.registerLazySingleton(
-    () => UserService(firestore: sl<FirebaseFirestore>()),
+    () => UserService(
+      firestore: sl<FirebaseFirestore>(),
+      firebaseAuth: sl<FirebaseAuth>(),
+    ),
   );
   sl.registerLazySingleton(() => AuthService(firebaseAuth: sl<FirebaseAuth>()));
   sl.registerLazySingleton<CategoryService>(
