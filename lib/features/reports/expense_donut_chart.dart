@@ -132,7 +132,7 @@ class ExpenseDonutChart extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     selectedItem != null
-                        ? '${selectedItem.percentage.toStringAsFixed(0)}% • ks'
+                        ? '${selectedItem.percentage.toStringAsFixed(0)}%'
                         : 'ks',
                     style: TextStyle(
                       fontSize: 11,

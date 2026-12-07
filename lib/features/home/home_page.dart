@@ -16,18 +16,6 @@ import 'package:money_mate/widgets/transaction_row.dart';
 class HomePage extends StatelessWidget {
   const new({super.key});
 
-  //   @override
-  //   Widget build(BuildContext context) {
-  //     return BlocProvider(
-  //       create: (context) => sl<TransactionsCubit>(),
-  //       child: _HomeView(),
-  //     );
-  //   }
-  // }
-
-  // class _HomeView extends StatelessWidget {
-  //   const new();
-
   String _getGreeting() {
     final hour = DateTime.now().hour;
     if (hour < 12) return 'Good Morning';
@@ -175,8 +163,8 @@ class HomePage extends StatelessWidget {
                                     amount:
                                         '${currencyFormat.format(loaded.currentMonthIncome)} ks',
                                     icon: Icons.arrow_downward_outlined,
-                                    iconBgColor: const Color(0xFFECFDF5),
-                                    iconColor: const Color(0xFF059669),
+                                    iconBgColor: Colors.white,
+                                    iconColor: AppColors.primary,
                                   ),
                                 ),
                                 Container(
@@ -189,10 +177,10 @@ class HomePage extends StatelessWidget {
                                   child: _HeroStatItem(
                                     label: 'Expense\n(This month)',
                                     amount:
-                                        "${currencyFormat.format(loaded.currentMonthIncome)} ks",
+                                        "${currencyFormat.format(loaded.currentMonthExpense)} ks",
                                     icon: Icons.arrow_upward_outlined,
-                                    iconBgColor: const Color(0xFFFEF2F2),
-                                    iconColor: const Color(0xFFDC2626),
+                                    iconBgColor: Colors.white,
+                                    iconColor: AppColors.expense,
                                   ),
                                 ),
                               ],
@@ -216,7 +204,7 @@ class HomePage extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 17,
                             fontWeight: .bold,
-                            color: Color(0xFF0F172A),
+                            color: AppColors.textPrimary,
                           ),
                         ),
                         TextButton(

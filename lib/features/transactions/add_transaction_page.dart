@@ -11,13 +11,13 @@ import 'package:money_mate/features/transactions/cubit/add_transaction_cubit.dar
 import 'package:money_mate/features/transactions/cubit/add_transaction_state.dart';
 import 'package:money_mate/features/transactions/widgets/amount_text_field_card.dart';
 import 'package:money_mate/features/transactions/widgets/category_card.dart';
-import 'package:money_mate/features/transactions/widgets/transaction_type_item.dart';
 import 'package:money_mate/main.dart';
 import 'package:money_mate/models/category_model.dart';
 import 'package:money_mate/models/transaction_model.dart';
 import 'package:money_mate/services/transaction_service.dart';
 import 'package:money_mate/widgets/primary_button.dart';
 import 'package:money_mate/widgets/primary_text_field.dart';
+import 'package:money_mate/widgets/segment_tab.dart';
 
 class AddTransactionPage extends StatelessWidget {
   final TransactionModel? transaction;
@@ -152,55 +152,89 @@ class __AddTransactionViewState extends State<_AddTransactionView> {
               child: Column(
                 children: [
                   // Expense , Income Selector
+                  // Container(
+                  //   padding: .all(6),
+                  //   decoration: BoxDecoration(
+                  //     borderRadius: .circular(50),
+                  //     color: AppColors.blueBg,
+                  //   ),
+                  //   child: Column(
+                  //     children: [
+                  //       Row(
+                  //         spacing: 10,
+                  //         mainAxisAlignment: .spaceBetween,
+                  //         children: [
+                  //           Expanded(
+                  //             child: TransactionTypeItem(
+                  //               title: 'Expense',
+                  //               icon: Icons.arrow_circle_up,
+                  //               backgroundColor: isExpense
+                  //                   ? AppColors.expense
+                  //                   : AppColors.blueBg,
+                  //               foregroundColor: isExpense
+                  //                   ? theme.colorScheme.onPrimary
+                  //                   : theme.colorScheme.onPrimaryContainer,
+                  //               onTap: () {
+                  //                 context
+                  //                     .read<AddTransactionCubit>()
+                  //                     .changeType(TransactionType.expense);
+                  //               },
+                  //             ),
+                  //           ),
+                  //           Expanded(
+                  //             child: TransactionTypeItem(
+                  //               title: 'Income',
+                  //               icon: Icons.arrow_circle_down,
+                  //               backgroundColor: !isExpense
+                  //                   ? AppColors.primary
+                  //                   : Colors.blue.shade200.withValues(
+                  //                       alpha: 0.2,
+                  //                     ),
+                  //               foregroundColor: !isExpense
+                  //                   ? theme.colorScheme.onPrimary
+                  //                   : theme.colorScheme.onPrimaryContainer,
+                  //               onTap: () {
+                  //                 context
+                  //                     .read<AddTransactionCubit>()
+                  //                     .changeType(TransactionType.income);
+                  //               },
+                  //             ),
+                  //           ),
+                  //         ],
+                  //       ),
+                  //     ],
+                  //   ),
+                  // ),
+
                   Container(
-                    padding: .all(6),
+                    padding: .all(4),
                     decoration: BoxDecoration(
-                      borderRadius: .circular(50),
-                      color: AppColors.blueBg,
+                      color: AppColors.infoBg.withValues(alpha: 0.6),
+                      borderRadius: .circular(25),
                     ),
-                    child: Column(
+                    child: Row(
                       children: [
-                        Row(
-                          spacing: 10,
-                          mainAxisAlignment: .spaceBetween,
-                          children: [
-                            Expanded(
-                              child: TransactionTypeItem(
-                                title: 'Expense',
-                                icon: Icons.arrow_circle_up,
-                                backgroundColor: isExpense
-                                    ? AppColors.expense
-                                    : AppColors.blueBg,
-                                foregroundColor: isExpense
-                                    ? theme.colorScheme.onPrimary
-                                    : theme.colorScheme.onPrimaryContainer,
-                                onTap: () {
-                                  context
-                                      .read<AddTransactionCubit>()
-                                      .changeType(TransactionType.expense);
-                                },
-                              ),
-                            ),
-                            Expanded(
-                              child: TransactionTypeItem(
-                                title: 'Income',
-                                icon: Icons.arrow_circle_down,
-                                backgroundColor: !isExpense
-                                    ? AppColors.primary
-                                    : Colors.blue.shade200.withValues(
-                                        alpha: 0.2,
-                                      ),
-                                foregroundColor: !isExpense
-                                    ? theme.colorScheme.onPrimary
-                                    : theme.colorScheme.onPrimaryContainer,
-                                onTap: () {
-                                  context
-                                      .read<AddTransactionCubit>()
-                                      .changeType(TransactionType.income);
-                                },
-                              ),
-                            ),
-                          ],
+                        Expanded(
+                          child: SegmentTab(
+                            label: 'Expense',
+                            isSelected: txState.type == TransactionType.expense,
+                            onTap: () {
+                              context.read<AddTransactionCubit>().changeType(
+                                TransactionType.expense,
+                              );
+                            },
+                          ),
+                        ),
+                        Expanded(
+                          child: SegmentTab(
+                            label: 'Income',
+                            isSelected: txState.type == TransactionType.income,
+                            onTap: () {
+                              context.read<AddTransactionCubit>().changeType(
+                                TransactionType.income,
+                              );
+                            },
+                          ),
                         ),
                       ],
                     ),

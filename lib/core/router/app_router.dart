@@ -2,7 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:money_mate/app.dart';
 import 'package:money_mate/features/auth/pages/login_page.dart';
 import 'package:money_mate/features/auth/pages/signup_page.dart';
-import 'package:money_mate/features/dashboard/home_page.dart';
+import 'package:money_mate/features/home/home_page.dart';
 import 'package:money_mate/features/profile/profile_page.dart';
 import 'package:money_mate/features/reports/report_page.dart';
 import 'package:money_mate/features/transactions/add_transaction_page.dart';
@@ -79,14 +79,6 @@ class AppRouter {
               ),
             ],
           ),
-          // StatefulShellBranch(
-          //   routes: [
-          //     GoRoute(
-          //       path: '/add-transaction',
-          //       builder: (context, state) => AddTransactionPage(),
-          //     ),
-          //   ],
-          // ),
         ],
       ),
     ],

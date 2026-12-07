@@ -36,13 +36,15 @@ class AppColors {
 
   // Status & Transaction Semantics
   static const Color success = Color(0xFF10B981);
+  static const Color deepSuccess = Color(0xFF065F46);
   static const Color successBg = Color(0xFFECFDF5);
+  static const Color successAccentBg = Color(0xFFD1FAE5);
   static const Color expense = Color(0xFFE11D48);
   static const Color expenseBg = Color(0xFFFFF1F2);
   static const Color warning = Color(0xFFF59E0B);
   static const Color warningBg = Color(0xFFFFFBEB);
   static const Color info = Color(0xFF3B82F6);
-  static const Color infoBg = Color(0xFFEFF6FF);
+  static const Color infoBg = Color(0xFFE2E8F0);
 
   // Category Accent Colors (Matches SVG Transaction Categories)
   static const Color categoryFood = Color(0xFFF59E0B);

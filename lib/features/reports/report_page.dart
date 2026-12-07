@@ -8,6 +8,7 @@ import 'package:money_mate/features/reports/expense_donut_chart.dart';
 import 'package:money_mate/features/transactions/cubit/transactions_cubit.dart';
 import 'package:money_mate/features/transactions/cubit/transactions_state.dart';
 import 'package:money_mate/models/transaction_model.dart';
+import 'package:money_mate/widgets/segment_tab.dart';
 
 class ReportPage extends StatelessWidget {
   const new({super.key});
@@ -44,9 +45,6 @@ class _ReportView extends StatelessWidget {
         child: BlocBuilder<ReportCubit, ReportState>(
           builder: (context, state) {
             final breakdown = state.expenseBreakdown;
-            final prevMonthLabel = DateFormat("MMM").format(
-              DateTime(state.selectedDate.year, state.selectedDate.month - 1),
-            );
 
             return CustomScrollView(
               slivers: [
@@ -54,44 +52,22 @@ class _ReportView extends StatelessWidget {
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-                    child: Row(
-                      mainAxisAlignment: .spaceBetween,
+                    child: Column(
+                      crossAxisAlignment: .start,
                       children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: .start,
-                            children: [
-                              Text(
-                                'Financial Reports',
-                                style: TextStyle(
-                                  fontSize: 20,
-                                  fontWeight: .bold,
-                                  color: AppColors.textPrimary,
-                                ),
-                              ),
-                              Text(
-                                'Understand your spending habits & monthly flow',
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  color: AppColors.textMuted,
-                                ),
-                              ),
-                            ],
+                        Text(
+                          'Financial Reports',
+                          style: TextStyle(
+                            fontSize: 20,
+                            fontWeight: .bold,
+                            color: AppColors.textPrimary,
                           ),
                         ),
-                        Container(
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: .circular(12),
-                            border: .all(color: Colors.grey.shade200),
-                          ),
-                          child: IconButton(
-                            onPressed: () {},
-                            icon: Icon(
-                              size: 20,
-                              Icons.download,
-                              color: AppColors.primary,
-                            ),
+                        Text(
+                          'Understand your spending habits & monthly flow',
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: AppColors.textMuted,
                           ),
                         ),
                       ],
@@ -161,13 +137,13 @@ class _ReportView extends StatelessWidget {
                           Container(
                             padding: .all(4),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFF1F5F9),
-                              borderRadius: .circular(14),
+                              color: AppColors.infoBg.withValues(alpha: 0.6),
+                              borderRadius: .circular(25),
                             ),
                             child: Row(
                               children: [
                                 Expanded(
-                                  child: _PeriodPill(
+                                  child: SegmentTab(
                                     label: 'Monthly',
                                     isSelected:
                                         state.period == ReportPeriod.monthly,
@@ -177,7 +153,7 @@ class _ReportView extends StatelessWidget {
                                   ),
                                 ),
                                 Expanded(
-                                  child: _PeriodPill(
+                                  child: SegmentTab(
                                     label: 'Yearly',
                                     isSelected:
                                         state.period == ReportPeriod.yearly,
@@ -206,29 +182,29 @@ class _ReportView extends StatelessWidget {
                         _ReportMetricCard(
                           title: 'TOTAL INCOME',
                           amount: currencyFormat.format(state.totalIncome),
-                          amountColor: const Color(0xFF059669),
+                          amountColor: AppColors.primary,
                           badgeIcon: Icons.south,
-                          badgeBg: const Color(0xFFECFDF5),
-                          badgeColor: const Color(0xFF059669),
+                          badgeBg: AppColors.successBg,
+                          badgeColor: AppColors.primary,
                           subtitleBadge: state.incomeComparisonLabel,
                         ),
                         _ReportMetricCard(
                           title: 'TOTAL EXPENSE',
                           amount: currencyFormat.format(state.totalExpense),
-                          amountColor: const Color(0xFFDC2626),
+                          amountColor: AppColors.expense,
                           badgeIcon: Icons.north,
-                          badgeBg: const Color(0xFFFEF2F2),
-                          badgeColor: const Color(0xFFDC2626),
+                          badgeBg: AppColors.expenseBg,
+                          badgeColor: AppColors.expense,
                           subtitleBadge: state.expenseComparisonLabel,
                         ),
 
                         _ReportMetricCard(
                           title: 'NET SAVINGS',
                           amount: currencyFormat.format(state.netSaving),
-                          amountColor: const Color(0xFF0F172A),
+                          amountColor: AppColors.textPrimary,
                           badgeIcon: Icons.savings_outlined,
-                          badgeBg: const Color(0xFFECFDF5),
-                          badgeColor: const Color(0xFF0F172A),
+                          badgeBg: AppColors.infoBg,
+                          badgeColor: AppColors.textPrimary,
                           subtitleBadge: state.totalIncome > 0
                               ? '${state.savingsRate.toStringAsFixed(0)}% saved'
                               : 'No income recorded',
@@ -249,7 +225,9 @@ class _ReportView extends StatelessWidget {
                       padding: .all(16),
 
                       decoration: BoxDecoration(
-                        color: const Color(0xFFD1FAE5).withValues(alpha: 0.65),
+                        color: AppColors.successAccentBg.withValues(
+                          alpha: 0.65,
+                        ),
                         borderRadius: .circular(18),
                       ),
                       child: Row(
@@ -277,7 +255,7 @@ class _ReportView extends StatelessWidget {
                                   style: TextStyle(
                                     fontSize: 13,
                                     fontWeight: .bold,
-                                    color: Color(0xFF065F46),
+                                    color: AppColors.deepSuccess,
                                   ),
                                 ),
                                 const SizedBox(height: 4),
@@ -286,7 +264,7 @@ class _ReportView extends StatelessWidget {
                                   style: TextStyle(
                                     fontSize: 13,
                                     height: 1.4,
-                                    color: Color(0xFF064E3B),
+                                    color: AppColors.deepSuccess,
                                   ),
                                 ),
                               ],
@@ -345,7 +323,7 @@ class _ReportView extends StatelessWidget {
                                     vertical: 5,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFFF1F5F9),
+                                    color: AppColors.infoBg,
                                     borderRadius: .circular(12),
                                   ),
                                   child: Text(
@@ -353,7 +331,7 @@ class _ReportView extends StatelessWidget {
                                     style: TextStyle(
                                       fontSize: 11,
                                       fontWeight: .bold,
-                                      color: Color(0xFF475569),
+                                      color: AppColors.textMuted,
                                     ),
                                   ),
                                 ),
@@ -395,7 +373,7 @@ class _ReportView extends StatelessWidget {
                                 style: TextStyle(
                                   fontSize: 16,
                                   fontWeight: .bold,
-                                  color: Color(0xFF0F172A),
+                                  color: AppColors.textPrimary,
                                 ),
                               ),
                               Text(
@@ -537,37 +515,6 @@ class _ReportView extends StatelessWidget {
                               },
                             ),
                           const SizedBox(height: 20),
-
-                          // View Detailed Transaction Audit Button
-                          // SizedBox(
-                          //   width: double.infinity,
-                          //   child: ElevatedButton(
-                          //     onPressed: () => context.go("/transactions"),
-                          //     style: ElevatedButton.styleFrom(
-                          //       backgroundColor: const Color(0xFFD1FAE5),
-                          //       foregroundColor: const Color(0xFF065F46),
-                          //       elevation: 0,
-                          //       padding: .symmetric(vertical: 14),
-                          //       shape: RoundedRectangleBorder(
-                          //         borderRadius: .circular(14),
-                          //       ),
-                          //     ),
-                          //     child: Row(
-                          //       mainAxisAlignment: .center,
-                          //       children: [
-                          //         Text(
-                          //           "View Detailed Transaction Audit",
-                          //           style: TextStyle(
-                          //             fontSize: 13,
-                          //             fontWeight: .bold,
-                          //           ),
-                          //         ),
-                          //         const SizedBox(width: 6),
-                          //         Icon(Icons.arrow_forward, size: 16),
-                          //       ],
-                          //     ),
-                          //   ),
-                          // ),
                         ],
                       ),
                     ),
@@ -637,7 +584,7 @@ class _ReportMetricCard extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: .bold,
-                  color: Color(0xFF64748B),
+                  color: AppColors.textMuted,
                   letterSpacing: 0.4,
                 ),
               ),
@@ -663,8 +610,8 @@ class _ReportMetricCard extends StatelessWidget {
                 padding: .symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
                   color: highlightBadge
-                      ? const Color(0xFFD1FAE5)
-                      : const Color(0xFFF1F5F9),
+                      ? AppColors.successAccentBg
+                      : AppColors.surfaceContainerLow,
                   borderRadius: .circular(8),
                 ),
                 child: Text(
@@ -673,8 +620,8 @@ class _ReportMetricCard extends StatelessWidget {
                     fontSize: 11,
                     fontWeight: .w600,
                     color: highlightBadge
-                        ? const Color(0xFF065F46)
-                        : const Color(0xFF475569),
+                        ? AppColors.deepSuccess
+                        : AppColors.textMuted,
                   ),
                 ),
               ),
@@ -686,51 +633,6 @@ class _ReportMetricCard extends StatelessWidget {
             child: Icon(badgeIcon, size: 16, color: badgeColor),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _PeriodPill extends StatelessWidget {
-  final String label;
-  final bool isSelected;
-  final VoidCallback onTap;
-
-  const new({
-    required this.label,
-    required this.isSelected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: .symmetric(vertical: 8),
-        decoration: BoxDecoration(
-          color: isSelected ? Colors.white : Colors.transparent,
-          borderRadius: .circular(11),
-          boxShadow: isSelected
-              ? [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.05),
-                    blurRadius: 4,
-                    offset: const Offset(0, 1),
-                  ),
-                ]
-              : null,
-        ),
-        alignment: .center,
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: isSelected ? .bold : .w500,
-            color: isSelected ? AppColors.primary : Color(0xFF64748B),
-          ),
-        ),
       ),
     );
   }

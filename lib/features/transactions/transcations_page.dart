@@ -9,6 +9,7 @@ import 'package:money_mate/models/category_model.dart';
 import 'package:money_mate/widgets/empty_view.dart';
 import 'package:money_mate/widgets/error_view.dart';
 import 'package:money_mate/widgets/loading_view.dart';
+import 'package:money_mate/widgets/segment_tab.dart';
 import 'package:money_mate/widgets/transaction_row.dart';
 
 class TranscationsPage extends StatelessWidget {
@@ -158,8 +159,8 @@ class TranscationsPage extends StatelessWidget {
                                   icon: Icons.south,
                                   amountText:
                                       "+ MMK\n${currencyFormat.format(loaded.monthlyTotalIn)}",
-                                  bgColor: const Color(0xFFECFDF5),
-                                  accentColor: const Color(0xFF059669),
+                                  bgColor: AppColors.successBg,
+                                  accentColor: AppColors.success,
                                 ),
                               ),
                               const SizedBox(width: 12),
@@ -169,8 +170,8 @@ class TranscationsPage extends StatelessWidget {
                                   icon: Icons.north,
                                   amountText:
                                       "- MMK\n${currencyFormat.format(loaded.monthlyTotalOut)}",
-                                  bgColor: const Color(0xFFFEF2F2),
-                                  accentColor: const Color(0xFFDC2626),
+                                  bgColor: AppColors.expenseBg,
+                                  accentColor: AppColors.expense,
                                 ),
                               ),
                             ],
@@ -188,13 +189,13 @@ class TranscationsPage extends StatelessWidget {
                     child: Container(
                       padding: const .all(4),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFE2E8F0).withValues(alpha: 0.6),
+                        color: AppColors.infoBg.withValues(alpha: 0.6),
                         borderRadius: .circular(25),
                       ),
                       child: Row(
                         children: [
                           Expanded(
-                            child: _SegmentTab(
+                            child: SegmentTab(
                               label: "All (${loaded.allCount})",
                               isSelected: loaded.filterType == null,
                               onTap: () => context
@@ -203,7 +204,7 @@ class TranscationsPage extends StatelessWidget {
                             ),
                           ),
                           Expanded(
-                            child: _SegmentTab(
+                            child: SegmentTab(
                               label: "Income (${loaded.incomeCount})",
                               isSelected:
                                   loaded.filterType == TransactionType.income,
@@ -214,7 +215,7 @@ class TranscationsPage extends StatelessWidget {
                           ),
 
                           Expanded(
-                            child: _SegmentTab(
+                            child: SegmentTab(
                               label: "Expense (${loaded.expenseCount})",
                               isSelected:
                                   loaded.filterType == TransactionType.expense,
@@ -308,7 +309,6 @@ class TranscationsPage extends StatelessWidget {
                                     style: const TextStyle(
                                       fontSize: 12,
                                       fontWeight: .bold,
-                                      color: Color(0xFF64748B),
                                       letterSpacing: 0.3,
                                     ),
                                   ),
@@ -423,42 +423,6 @@ class _SummaryBox extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _SegmentTab extends StatelessWidget {
-  final String label;
-  final bool isSelected;
-  final VoidCallback onTap;
-
-  const new({
-    required this.label,
-    required this.isSelected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: .symmetric(vertical: 9),
-        decoration: BoxDecoration(
-          color: isSelected ? AppColors.primary : Colors.transparent,
-          borderRadius: .circular(22),
-        ),
-        alignment: .center,
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: .bold,
-            color: isSelected ? Colors.white : const Color(0xFF475569),
-          ),
-        ),
       ),
     );
   }
