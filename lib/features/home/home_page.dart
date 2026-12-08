@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:money_mate/core/theme/app_colors.dart';
+import 'package:money_mate/features/profile/cubit/profile_cubit.dart';
 import 'package:money_mate/features/transactions/cubit/transaction_detail_sheet.dart';
 import 'package:money_mate/features/transactions/cubit/transactions_cubit.dart';
 import 'package:money_mate/features/transactions/cubit/transactions_state.dart';
@@ -26,10 +27,14 @@ class HomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final currencyFormat = NumberFormat('#,##0.##');
-    final user = sl<AuthService>().currentUser;
-    final displayName = (user?.displayName?.isNotEmpty == true)
-        ? user!.displayName!
-        : (user?.email?.split('@').first ?? "MoneyMate User");
+    final profileUser = context.watch<ProfileCubit>().state.user;
+    final authUser = sl<AuthService>().currentUser;
+    final displayName = (profileUser?.fullName.isNotEmpty == true)
+        ? profileUser!.fullName
+        : (authUser?.displayName?.isNotEmpty == true
+              ? authUser!.displayName
+              : authUser?.email?.split('@').first ?? "MoneyMate User");
+
     return Scaffold(
       appBar: AppBar(
         title: Row(

@@ -8,9 +8,8 @@ class UserService {
 
   UserService({
     required FirebaseFirestore? firestore,
-    required FirebaseAuth firebaseAuth,
-  }) : _firestore = firestore ?? FirebaseFirestore.instance,
-       _firebaseAuth = firebaseAuth;
+    required this._firebaseAuth,
+  }) : _firestore = firestore ?? FirebaseFirestore.instance;
 
   Future<void> createUserProfile(UserModel user) async {
     try {

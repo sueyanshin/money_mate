@@ -9,6 +9,7 @@ import 'package:money_mate/core/theme/app_theme.dart';
 import 'package:money_mate/features/auth/cubit/login_cubit.dart';
 import 'package:money_mate/features/auth/cubit/signup_cubit.dart';
 import 'package:money_mate/features/category/cubit/category_cubit.dart';
+import 'package:money_mate/features/profile/cubit/profile_cubit.dart';
 import 'package:money_mate/features/transactions/cubit/add_transaction_cubit.dart';
 import 'package:money_mate/features/transactions/cubit/transactions_cubit.dart';
 import 'package:money_mate/firebase_options.dart';
@@ -62,7 +63,16 @@ void setupLocator() {
     () => AddTransactionCubit(transactionService: sl<TransactionService>()),
   );
   sl.registerLazySingleton<TransactionsCubit>(
-    () => TransactionsCubit(sl<TransactionService>())..listenTransactions(),
+    () => TransactionsCubit(
+      transactionService: sl<TransactionService>(),
+      authService: sl<AuthService>(),
+    ),
+  );
+  sl.registerFactory<ProfileCubit>(
+    () => ProfileCubit(
+      userService: sl<UserService>(),
+      authService: sl<AuthService>(),
+    ),
   );
 }
 
@@ -82,6 +92,8 @@ class Main extends StatelessWidget {
     return MultiBlocProvider(
       providers: [
         BlocProvider(lazy: false, create: (context) => sl<TransactionsCubit>()),
+
+        BlocProvider(create: (_) => sl<ProfileCubit>()..listenProfile()),
       ],
       child: MaterialApp.router(
         routerConfig: AppRouter.router,

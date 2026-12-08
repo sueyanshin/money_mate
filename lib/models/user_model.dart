@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:equatable/equatable.dart';
 
-class UserModel {
+class UserModel extends Equatable {
   final String uid;
   final String email;
   final String fullName;
@@ -21,4 +22,21 @@ class UserModel {
       'createdAt': Timestamp.fromDate(createdAt),
     };
   }
+
+  UserModel copyWith({
+    String? uid,
+    String? email,
+    String? fullName,
+    DateTime? createdAt,
+  }) {
+    return UserModel(
+      uid: uid ?? this.uid,
+      email: email ?? this.email,
+      fullName: fullName ?? this.fullName,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  List<Object?> get props => [uid, email, fullName, createdAt];
 }

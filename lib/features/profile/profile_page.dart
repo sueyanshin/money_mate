@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:money_mate/core/extensions/snackbar_extension.dart';
 import 'package:money_mate/core/theme/app_colors.dart';
+import 'package:money_mate/features/profile/cubit/profile_cubit.dart';
+import 'package:money_mate/features/profile/cubit/profile_state.dart';
 import 'package:money_mate/main.dart';
 import 'package:money_mate/services/auth_service.dart';
-import 'package:money_mate/services/user_service.dart';
 import 'package:money_mate/widgets/primary_button.dart';
 
 class ProfilePage extends StatelessWidget {
@@ -23,36 +25,61 @@ class ProfilePage extends StatelessWidget {
     String currentName,
   ) async {
     final controller = TextEditingController(text: currentName);
+    final profileCubit = context.read<ProfileCubit>();
+    bool isSaving = false;
 
-    final updated = await showDialog(
+    final updated = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text('Personal Information'),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          textCapitalization: .words,
-          decoration: const InputDecoration(
-            labelText: 'Full Name',
-            border: OutlineInputBorder(),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            onPressed: () async {
-              if (controller.text.isEmpty) return;
-              await sl<UserService>().updateFullName(controller.text);
-              if (dialogContext.mounted) {
-                Navigator.of(dialogContext).pop(true);
-              }
-            },
-            child: const Text('Save'),
-          ),
-        ],
+      barrierDismissible: false,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setDialogState) {
+          return AlertDialog(
+            title: Text('Personal Information'),
+            content: TextField(
+              controller: controller,
+              autofocus: true,
+              textCapitalization: .words,
+              enabled: !isSaving,
+              decoration: const InputDecoration(
+                labelText: 'Full Name',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: isSaving
+                    ? null
+                    : () => Navigator.of(dialogContext).pop(false),
+                child: const Text('Cancel'),
+              ),
+              ElevatedButton(
+                onPressed: isSaving
+                    ? null
+                    : () async {
+                        if (controller.text.isEmpty) return;
+
+                        setDialogState(() => isSaving = true);
+                        try {
+                          await context.read<ProfileCubit>().updateFullName(
+                            controller.text,
+                          );
+                          if (dialogContext.mounted) {
+                            Navigator.of(dialogContext).pop(true);
+                          }
+                        } catch (e) {
+                          if (dialogContext.mounted) {
+                            setDialogState(() => isSaving = false);
+                            context.showSnackBar(
+                              e.toString().replaceFirst("Exception: ", ""),
+                            );
+                          }
+                        }
+                      },
+                child: isSaving ? Text('Saving...') : Text('Save'),
+              ),
+            ],
+          );
+        },
       ),
     );
     if (updated == true && context.mounted) {
@@ -90,10 +117,9 @@ class ProfilePage extends StatelessWidget {
 
     return Scaffold(
       body: SafeArea(
-        child: StreamBuilder(
-          stream: sl<UserService>().watchUserProfile(),
-          builder: (context, snapshot) {
-            final profile = snapshot.data;
+        child: BlocBuilder<ProfileCubit, ProfileState>(
+          builder: (context, state) {
+            final profile = state.user;
             final fullName =
                 profile?.fullName ??
                 firebaseUser?.displayName ??
@@ -352,8 +378,6 @@ class _SectionHeader extends StatelessWidget {
 }
 
 class _TileDivider extends StatelessWidget {
-  const new({super.key});
-
   @override
   Widget build(BuildContext context) {
     return Divider(

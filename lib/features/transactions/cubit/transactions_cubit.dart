@@ -1,22 +1,42 @@
 import 'dart:async';
 
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:money_mate/features/transactions/cubit/transactions_state.dart';
 import 'package:money_mate/models/category_model.dart';
 import 'package:money_mate/models/transaction_model.dart';
+import 'package:money_mate/services/auth_service.dart';
 import 'package:money_mate/services/transaction_service.dart';
 
 class TransactionsCubit extends Cubit<TransactionsState> {
   final TransactionService _transactionService;
-  StreamSubscription<List<TransactionModel>>? _subscription;
+  final AuthService _authService;
+  StreamSubscription<User?>? _authSubscription;
+  StreamSubscription<List<TransactionModel>>? _txSubscription;
 
-  TransactionsCubit(this._transactionService) : super(TransactionsInitial());
+  TransactionsCubit({
+    required this._transactionService,
+    required this._authService,
+  }) : super(TransactionsInitial()) {
+    _authSubscription = _authService.authStateChanges.listen((user) {
+      if (user != null) {
+        listenTransactions();
+      } else {
+        _txSubscription?.cancel();
+        emit(TransactionsInitial());
+      }
+    });
+  }
 
   void listenTransactions() {
+    if (_authService.currentUser == null) {
+      _txSubscription?.cancel();
+      emit(TransactionsInitial());
+      return;
+    }
     emit(TransactionsLoading());
-
-    _subscription?.cancel();
-    _subscription = _transactionService.watchTransactions().listen(
+    _txSubscription?.cancel();
+    _txSubscription = _transactionService.watchTransactions().listen(
       (transactions) {
         final now = DateTime.now();
         final currentMonth = state is TransactionsLoaded
@@ -86,7 +106,8 @@ class TransactionsCubit extends Cubit<TransactionsState> {
 
   @override
   Future<void> close() {
-    _subscription?.cancel();
+    _txSubscription?.cancel();
+    _authSubscription?.cancel();
     return super.close();
   }
 }
