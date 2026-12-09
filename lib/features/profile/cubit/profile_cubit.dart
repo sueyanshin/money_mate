@@ -27,10 +27,8 @@ class ProfileCubit extends Cubit<ProfileState> {
 
   void listenProfile() {
     _profileSubscription?.cancel();
-    print('listening prfile');
     _profileSubscription = _userService.watchUserProfile().listen(
       (profile) {
-        print('Calling profile');
         if (profile != null) {
           emit(state.copyWith(user: profile, isLoading: false));
         } else {

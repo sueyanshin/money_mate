@@ -7,7 +7,7 @@ class UserModel extends Equatable {
   final String fullName;
   final DateTime createdAt;
 
-  new({
+  const new({
     required this.uid,
     required this.email,
     required this.fullName,

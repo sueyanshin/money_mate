@@ -60,9 +60,7 @@ class ProfilePage extends StatelessWidget {
 
                         setDialogState(() => isSaving = true);
                         try {
-                          await context.read<ProfileCubit>().updateFullName(
-                            controller.text,
-                          );
+                          await profileCubit.updateFullName(controller.text);
                           if (dialogContext.mounted) {
                             Navigator.of(dialogContext).pop(true);
                           }
