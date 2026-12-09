@@ -151,61 +151,6 @@ class __AddTransactionViewState extends State<_AddTransactionView> {
               key: _formKey,
               child: Column(
                 children: [
-                  // Expense , Income Selector
-                  // Container(
-                  //   padding: .all(6),
-                  //   decoration: BoxDecoration(
-                  //     borderRadius: .circular(50),
-                  //     color: AppColors.blueBg,
-                  //   ),
-                  //   child: Column(
-                  //     children: [
-                  //       Row(
-                  //         spacing: 10,
-                  //         mainAxisAlignment: .spaceBetween,
-                  //         children: [
-                  //           Expanded(
-                  //             child: TransactionTypeItem(
-                  //               title: 'Expense',
-                  //               icon: Icons.arrow_circle_up,
-                  //               backgroundColor: isExpense
-                  //                   ? AppColors.expense
-                  //                   : AppColors.blueBg,
-                  //               foregroundColor: isExpense
-                  //                   ? theme.colorScheme.onPrimary
-                  //                   : theme.colorScheme.onPrimaryContainer,
-                  //               onTap: () {
-                  //                 context
-                  //                     .read<AddTransactionCubit>()
-                  //                     .changeType(TransactionType.expense);
-                  //               },
-                  //             ),
-                  //           ),
-                  //           Expanded(
-                  //             child: TransactionTypeItem(
-                  //               title: 'Income',
-                  //               icon: Icons.arrow_circle_down,
-                  //               backgroundColor: !isExpense
-                  //                   ? AppColors.primary
-                  //                   : Colors.blue.shade200.withValues(
-                  //                       alpha: 0.2,
-                  //                     ),
-                  //               foregroundColor: !isExpense
-                  //                   ? theme.colorScheme.onPrimary
-                  //                   : theme.colorScheme.onPrimaryContainer,
-                  //               onTap: () {
-                  //                 context
-                  //                     .read<AddTransactionCubit>()
-                  //                     .changeType(TransactionType.income);
-                  //               },
-                  //             ),
-                  //           ),
-                  //         ],
-                  //       ),
-                  //     ],
-                  //   ),
-                  // ),
-
                   Container(
                     padding: .all(4),
                     decoration: BoxDecoration(

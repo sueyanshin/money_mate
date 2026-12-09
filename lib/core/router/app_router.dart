@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:money_mate/app.dart';
 import 'package:money_mate/features/auth/pages/login_page.dart';
 import 'package:money_mate/features/auth/pages/signup_page.dart';
+import 'package:money_mate/features/category/cubit/manage_categories_page.dart';
 import 'package:money_mate/features/home/home_page.dart';
 import 'package:money_mate/features/profile/profile_page.dart';
 import 'package:money_mate/features/reports/report_page.dart';
@@ -76,6 +77,14 @@ class AppRouter {
               GoRoute(
                 path: '/profile',
                 builder: (context, state) => ProfilePage(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/categories',
+                builder: (context, state) => const ManageCategoriesPage(),
               ),
             ],
           ),

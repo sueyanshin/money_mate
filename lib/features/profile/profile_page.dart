@@ -276,7 +276,7 @@ class ProfilePage extends StatelessWidget {
                                   Icons.chevron_right,
                                   color: AppColors.textMuted,
                                 )),
-                                onTap: () => context.push('/categories'),
+                                onTap: () => context.go('/categories'),
                               ),
                               _TileDivider(),
                               _SettingsTile(

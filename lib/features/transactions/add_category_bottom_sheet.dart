@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 import 'package:money_mate/core/extensions/snackbar_extension.dart';
 import 'package:money_mate/features/category/cubit/category_cubit.dart';
 import 'package:money_mate/models/category_model.dart';
@@ -9,12 +8,14 @@ import 'package:money_mate/widgets/primary_text_field.dart';
 
 class AddCategoryBottomSheet extends StatefulWidget {
   final TransactionType initialType;
+  final CategoryModel? existingCategory;
 
-  const new({super.key, required this.initialType});
+  const new({super.key, required this.initialType, this.existingCategory});
 
   static Future<void> show(
     BuildContext context, {
     required TransactionType initialType,
+    CategoryModel? existingCategory,
   }) {
     final categoryCubit = context.read<CategoryCubit>();
 
@@ -27,7 +28,10 @@ class AddCategoryBottomSheet extends StatefulWidget {
       ),
       builder: (_) => BlocProvider.value(
         value: categoryCubit,
-        child: AddCategoryBottomSheet(initialType: initialType),
+        child: AddCategoryBottomSheet(
+          initialType: existingCategory?.type ?? initialType,
+          existingCategory: existingCategory,
+        ),
       ),
     );
   }
@@ -42,6 +46,8 @@ class _AddCategoryBottomSheetState extends State<AddCategoryBottomSheet> {
   late int _selectedColorValue;
   late IconData _selectedIcon;
   bool _isSaving = false;
+
+  bool get _isEditing => widget.existingCategory != null;
 
   static const List<int> _presetColors = [
     0xFF10B981, // Emerald
@@ -82,6 +88,17 @@ class _AddCategoryBottomSheetState extends State<AddCategoryBottomSheet> {
   @override
   void initState() {
     super.initState();
+    final existing = widget.existingCategory;
+    if (existing != null) {
+      _nameController.text = existing.name;
+      _selectedType = existing.type;
+      _selectedColorValue = existing.colorValue;
+      _selectedIcon = IconData(
+        // ignore: non_const_argument_for_const_parameter
+        existing.iconCodePoint,
+        fontFamily: 'MaterialIcons',
+      );
+    }
     _selectedType = widget.initialType;
     _selectedColorValue = _presetColors.first;
     _selectedIcon = _presetIcons.first;
@@ -105,15 +122,26 @@ class _AddCategoryBottomSheetState extends State<AddCategoryBottomSheet> {
       _isSaving = true;
     });
 
-    await context.read<CategoryCubit>().addCategory(
-      title: name,
-      type: _selectedType,
-      iconCodePoint: _selectedIcon.codePoint,
-      colorValue: _selectedColorValue,
-    );
+    if (_isEditing) {
+      final updated = widget.existingCategory!.copyWith(
+        name: name,
+        type: _selectedType,
+        iconCodePoint: _selectedIcon.codePoint,
+        colorValue: _selectedColorValue,
+      );
 
-    if (mounted) {
-      context.pop();
+      await context.read<CategoryCubit>().updateCategory(updated);
+    } else {
+      await context.read<CategoryCubit>().addCategory(
+        title: name,
+        type: _selectedType,
+        iconCodePoint: _selectedIcon.codePoint,
+        colorValue: _selectedColorValue,
+      );
+
+      if (mounted) {
+        Navigator.of(context).pop();
+      }
     }
   }
 
@@ -148,7 +176,7 @@ class _AddCategoryBottomSheetState extends State<AddCategoryBottomSheet> {
               mainAxisAlignment: .spaceBetween,
               children: [
                 Text(
-                  "New Category",
+                  _isEditing ? "Edit Category" : "New Category",
                   style: TextStyle(fontSize: 18, fontWeight: .bold),
                 ),
                 Container(
@@ -305,7 +333,9 @@ class _AddCategoryBottomSheetState extends State<AddCategoryBottomSheet> {
                 return SizedBox(
                   width: double.infinity,
                   child: PrimaryButton(
-                    label: _isSaving ? "Creating..." : "Create Category",
+                    label: _isSaving
+                        ? "Saving..."
+                        : (_isEditing ? 'Update Category' : 'Create Category'),
                     onPressed: isDisabled ? null : saveCategory,
                   ),
                 );
