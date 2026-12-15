@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:money_mate/core/extensions/firestore_extension.dart';
 import 'package:money_mate/models/user_model.dart';
 
 class UserService {
@@ -36,9 +37,13 @@ class UserService {
     final trimmed = newName.trim();
     if (trimmed.isEmpty) throw Exception('Name cannot be empty');
 
-    await _firestore.collection("users").doc(user.uid).update({
-      'fullName': trimmed,
-    });
-    await user.updateDisplayName(trimmed);
+    try {
+      await _firestore.collection("users").doc(user.uid).update({
+        'fullName': trimmed,
+      });
+      await user.updateDisplayName(trimmed).withOfflineSupport();
+    } on FirebaseException catch (e) {
+      throw Exception(e.message ?? "Failed to update profile name");
+    }
   }
 }

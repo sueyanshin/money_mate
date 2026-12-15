@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:money_mate/core/extensions/firestore_extension.dart';
 import 'package:money_mate/models/transaction_model.dart';
 
 class TransactionService {
@@ -35,10 +36,7 @@ class TransactionService {
 
   Future<void> addTransactions(TransactionModel transaction) async {
     try {
-      final ref = _userTransactionRef;
-      await ref
-          .add(transaction.toMap())
-          .timeout(const Duration(seconds: 3), onTimeout: () => ref.doc());
+      await _userTransactionRef.add(transaction.toMap()).withOfflineSupport();
     } on FirebaseException catch (e) {
       throw Exception(e.message ?? "Failed to add transaction");
     }
@@ -46,7 +44,10 @@ class TransactionService {
 
   Future<void> updateTransaction(TransactionModel transaction) async {
     try {
-      await _userTransactionRef.doc(transaction.id).update(transaction.toMap());
+      await _userTransactionRef
+          .doc(transaction.id)
+          .update(transaction.toMap())
+          .withOfflineSupport();
     } on FirebaseException catch (e) {
       throw Exception(e.message ?? "Failed to update transaction");
     }
@@ -54,7 +55,7 @@ class TransactionService {
 
   Future<void> deleteTransaction(String id) async {
     try {
-      await _userTransactionRef.doc(id).delete();
+      await _userTransactionRef.doc(id).delete().withOfflineSupport();
     } on FirebaseException catch (e) {
       throw Exception(e.message ?? "Failed to delete transaction");
     }

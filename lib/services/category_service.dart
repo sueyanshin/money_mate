@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:money_mate/core/constants/default_categories.dart';
+import 'package:money_mate/core/extensions/firestore_extension.dart';
 import 'package:money_mate/models/category_model.dart';
 
 class CategoryService {
@@ -44,7 +45,7 @@ class CategoryService {
         isDefault: false,
       );
 
-      await docRef.set(category.toMap());
+      await docRef.set(category.toMap()).withOfflineSupport();
     } on FirebaseException catch (e) {
       throw Exception(e.message ?? "Failed to add category");
     }
@@ -78,7 +79,7 @@ class CategoryService {
         });
       }
 
-      await batch.commit();
+      await batch.commit().withOfflineSupport();
     } on FirebaseException catch (e) {
       throw Exception(e.message ?? "Failed to update category");
     }
@@ -89,7 +90,7 @@ class CategoryService {
       throw Exception("Default category cannot be deleted");
     }
     try {
-      await _userCategoriesRef.doc(category.id).delete();
+      await _userCategoriesRef.doc(category.id).delete().withOfflineSupport();
     } on FirebaseException catch (e) {
       throw Exception(e.message ?? "Failed to delete category");
     }
