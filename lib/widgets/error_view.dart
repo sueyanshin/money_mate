@@ -10,22 +10,30 @@ class ErrorView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Card(
+    return Center(
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 32.0, horizontal: 32),
-        child: Column(
-          mainAxisAlignment: .center,
-          crossAxisAlignment: .center,
-          spacing: 8,
-          children: [
-            Icon(Icons.error_outline, color: AppColors.expense, size: 60),
-            Text(
-              errorMessage ?? "Something went wrong",
-              style: theme.textTheme.titleLarge!.copyWith(fontSize: 20),
+        padding: const EdgeInsets.all(16.0),
+        child: Card(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 32.0, horizontal: 32),
+            child: Column(
+              mainAxisSize: .min,
+              mainAxisAlignment: .center,
+              children: [
+                Icon(Icons.error_outline, color: AppColors.expense, size: 56),
+                const SizedBox(height: 12),
+                Text(
+                  errorMessage ?? "Something went wrong",
+                  textAlign: .center,
+                  style: theme.textTheme.titleLarge!.copyWith(fontSize: 20),
+                ),
+                // Text(errorMessage ?? "Try again!", textAlign: .center),
+                if (onRetry != null) ...[
+                  TextButton(onPressed: onRetry, child: Text('Try again')),
+                ],
+              ],
             ),
-            // Text(errorMessage ?? "Try again!", textAlign: .center),
-            TextButton(onPressed: onRetry, child: Text('Try again')),
-          ],
+          ),
         ),
       ),
     );

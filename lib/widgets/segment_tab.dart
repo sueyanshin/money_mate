@@ -19,7 +19,7 @@ class SegmentTab extends StatelessWidget {
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        padding: .symmetric(vertical: 9),
+        padding: .symmetric(vertical: 9, horizontal: 6),
         decoration: BoxDecoration(
           color: isSelected ? AppColors.primary : Colors.transparent,
           borderRadius: .circular(22),
@@ -27,6 +27,8 @@ class SegmentTab extends StatelessWidget {
         alignment: .center,
         child: Text(
           label,
+          maxLines: 1,
+          overflow: .ellipsis,
           style: TextStyle(
             fontSize: 13,
             fontWeight: .bold,

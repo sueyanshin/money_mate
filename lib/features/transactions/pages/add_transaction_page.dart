@@ -308,16 +308,26 @@ class __AddTransactionViewState extends State<_AddTransactionView> {
                   ),
                   const SizedBox(height: 20),
 
-                  SizedBox(
-                    width: double.infinity,
-                    child: PrimaryButton(
-                      label: isSubmitting
-                          ? "Saving..."
-                          : (widget.existingTransaction != null)
-                          ? 'Update Transaction'
-                          : 'Save Transaction',
-                      onPressed: isSubmitting ? null : _onSave,
-                    ),
+                  ValueListenableBuilder(
+                    valueListenable: _amountController,
+                    builder: (context, value, child) {
+                      final isDisabled = value.text.trim().isEmpty;
+                      return SizedBox(
+                        width: double.infinity,
+                        child: PrimaryButton(
+                          label: isSubmitting
+                              ? "Saving..."
+                              : (widget.existingTransaction != null)
+                              ? 'Update Transaction'
+                              : 'Save Transaction',
+                          onPressed: isDisabled
+                              ? null
+                              : isSubmitting
+                              ? null
+                              : _onSave,
+                        ),
+                      );
+                    },
                   ),
                   const SizedBox(height: 30),
                 ],

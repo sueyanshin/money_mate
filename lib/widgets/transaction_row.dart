@@ -76,6 +76,8 @@ class TransactionRow extends StatelessWidget {
                         ),
                         child: Text(
                           transaction.categoryName,
+                          maxLines: 1,
+                          overflow: .ellipsis,
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: .w600,
