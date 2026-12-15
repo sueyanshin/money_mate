@@ -20,6 +20,8 @@ class AddCategoryBottomSheet extends StatefulWidget {
     final categoryCubit = context.read<CategoryCubit>();
 
     return showModalBottomSheet(
+      isDismissible: true,
+      enableDrag: true,
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
@@ -98,10 +100,11 @@ class _AddCategoryBottomSheetState extends State<AddCategoryBottomSheet> {
         existing.iconCodePoint,
         fontFamily: 'MaterialIcons',
       );
+    } else {
+      _selectedType = widget.initialType;
+      _selectedColorValue = _presetColors.first;
+      _selectedIcon = _presetIcons.first;
     }
-    _selectedType = widget.initialType;
-    _selectedColorValue = _presetColors.first;
-    _selectedIcon = _presetIcons.first;
   }
 
   @override
@@ -138,10 +141,10 @@ class _AddCategoryBottomSheetState extends State<AddCategoryBottomSheet> {
         iconCodePoint: _selectedIcon.codePoint,
         colorValue: _selectedColorValue,
       );
+    }
 
-      if (mounted) {
-        Navigator.of(context).pop();
-      }
+    if (mounted) {
+      Navigator.of(context).pop();
     }
   }
 
@@ -197,12 +200,12 @@ class _AddCategoryBottomSheetState extends State<AddCategoryBottomSheet> {
                 ButtonSegment(
                   value: TransactionType.expense,
                   label: Text('Expense'),
-                  icon: Icon(Icons.arrow_circle_down),
+                  icon: Icon(Icons.arrow_circle_up),
                 ),
                 ButtonSegment(
                   value: TransactionType.income,
-                  label: Text('Icome'),
-                  icon: Icon(Icons.arrow_circle_up),
+                  label: Text('Income'),
+                  icon: Icon(Icons.arrow_circle_down),
                 ),
               ],
               selected: {_selectedType},
@@ -293,7 +296,7 @@ class _AddCategoryBottomSheetState extends State<AddCategoryBottomSheet> {
               ),
               itemBuilder: (context, index) {
                 final icon = _presetIcons[index];
-                final isSelected = icon == _selectedIcon;
+                final isSelected = icon.codePoint == _selectedIcon.codePoint;
 
                 return InkWell(
                   borderRadius: .circular(14),

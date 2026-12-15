@@ -46,6 +46,10 @@ class AppRouter {
           return AddTransactionPage(transaction: transaction);
         },
       ),
+      GoRoute(
+        path: '/categories',
+        builder: (context, state) => const ManageCategoriesPage(),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
           return App(navigationShell: navigationShell);
@@ -80,14 +84,14 @@ class AppRouter {
               ),
             ],
           ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: '/categories',
-                builder: (context, state) => const ManageCategoriesPage(),
-              ),
-            ],
-          ),
+          // StatefulShellBranch(
+          //   routes: [
+          //     GoRoute(
+          //       path: '/categories',
+          //       builder: (context, state) => const ManageCategoriesPage(),
+          //     ),
+          //   ],
+          // ),
         ],
       ),
     ],

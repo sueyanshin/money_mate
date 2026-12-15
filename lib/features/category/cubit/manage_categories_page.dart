@@ -47,7 +47,7 @@ class _ManageCategoriesViewState extends State<_ManageCategoriesView> {
           'Delete ${category.name}? Existing transactions using this history will keep their history.',
         ),
         actions: [
-          ElevatedButton(
+          TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
             child: Text('Cancel'),
           ),
@@ -189,6 +189,7 @@ class _ManageCategoriesViewState extends State<_ManageCategoriesView> {
                             borderRadius: .circular(18),
                           ),
                           child: ListView.separated(
+                            padding: .zero,
                             shrinkWrap: true,
                             physics: const NeverScrollableScrollPhysics(),
                             itemCount: customCategories.length,
@@ -243,6 +244,7 @@ class _ManageCategoriesViewState extends State<_ManageCategoriesView> {
                           borderRadius: .circular(18),
                         ),
                         child: ListView.separated(
+                          padding: .zero,
                           shrinkWrap: true,
                           itemCount: defaultCategories.length,
                           physics: const NeverScrollableScrollPhysics(),
