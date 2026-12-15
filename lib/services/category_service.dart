@@ -9,14 +9,17 @@ class CategoryService {
 
   new({required this._auth, required this._firestore});
 
-  CollectionReference<Map<String, dynamic>> get _userCategoiesRef {
+  CollectionReference<Map<String, dynamic>> get _userCategoriesRef {
     final uid = _auth.currentUser?.uid;
     if (uid == null) throw Exception("User not authenticated");
     return _firestore.collection("users").doc(uid).collection("categories");
   }
 
   Stream<List<CategoryModel>> watchCategories() {
-    return _userCategoiesRef.snapshots().map((snapshot) {
+    final uid = _auth.currentUser?.uid;
+    if (uid == null) return Stream.value([]);
+
+    return _userCategoriesRef.snapshots().map((snapshot) {
       final customCategories = snapshot.docs
           .map((doc) => CategoryModel.fromFirestore(doc))
           .toList();
@@ -31,7 +34,7 @@ class CategoryService {
     required int colorValue,
   }) async {
     try {
-      final docRef = _userCategoiesRef.doc();
+      final docRef = _userCategoriesRef.doc();
       final category = CategoryModel(
         id: docRef.id,
         name: title.trim(),
@@ -51,8 +54,31 @@ class CategoryService {
     if (category.isDefault) {
       throw Exception("Default category cannot be edited");
     }
+    final uid = _auth.currentUser?.uid;
+    if (uid == null) throw Exception("User not authenticated");
+
     try {
-      await _userCategoiesRef.doc(category.id).update(category.toMap());
+      final batch = _firestore.batch();
+
+      final categoryRef = _userCategoriesRef.doc(category.id);
+      batch.update(categoryRef, category.toMap());
+
+      final txQuery = await _firestore
+          .collection("users")
+          .doc(uid)
+          .collection("transactions")
+          .where('categoryId', isEqualTo: category.id)
+          .get();
+
+      for (final doc in txQuery.docs) {
+        batch.update(doc.reference, {
+          'categoryName': category.name,
+          'categoryIconCode': category.iconCodePoint,
+          'categoryColorValue': category.colorValue,
+        });
+      }
+
+      await batch.commit();
     } on FirebaseException catch (e) {
       throw Exception(e.message ?? "Failed to update category");
     }
@@ -63,7 +89,7 @@ class CategoryService {
       throw Exception("Default category cannot be deleted");
     }
     try {
-      await _userCategoiesRef.doc(category.id).delete();
+      await _userCategoriesRef.doc(category.id).delete();
     } on FirebaseException catch (e) {
       throw Exception(e.message ?? "Failed to delete category");
     }

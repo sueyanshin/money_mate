@@ -37,6 +37,16 @@ class UserModel extends Equatable {
     );
   }
 
+  factory UserModel.fromFirestore(DocumentSnapshot<Map<String, dynamic>> doc) {
+    final data = doc.data() ?? {};
+    return UserModel(
+      uid: doc.id,
+      email: data['email'],
+      fullName: data['fullName'],
+      createdAt: (data['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
+    );
+  }
+
   @override
   List<Object?> get props => [uid, email, fullName, createdAt];
 }

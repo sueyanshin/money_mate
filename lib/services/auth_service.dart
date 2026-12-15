@@ -15,7 +15,7 @@ class AuthService {
     try {
       return await _firebaseAuth.createUserWithEmailAndPassword(
         email: email.trim(),
-        password: password.trim(),
+        password: password,
       );
     } on FirebaseAuthException catch (e) {
       throw _handleAuthException(e);
@@ -30,7 +30,7 @@ class AuthService {
   }) async {
     try {
       return await _firebaseAuth.signInWithEmailAndPassword(
-        email: email,
+        email: email.trim(),
         password: password,
       );
     } on FirebaseAuthException catch (e) {

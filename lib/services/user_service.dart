@@ -24,19 +24,18 @@ class UserService {
     if (uid == null) return Stream.value(null);
 
     return _firestore.collection("users").doc(uid).snapshots().map((doc) {
-      if (!doc.exists || doc.data() == null) return null;
+      if (!doc.exists) return null;
 
-      final data = doc.data()!;
-
-      return UserModel(
-        uid: doc.id,
-        email: data['email'],
-        fullName: data['fullName'],
-        createdAt:
-            (data['createdAt'] as Timestamp?)?.toDate() ??
-            _firebaseAuth.currentUser?.metadata.creationTime ??
-            DateTime.now(),
-      );
+      // return UserModel(
+      //   uid: doc.id,
+      //   email: data['email'],
+      //   fullName: data['fullName'],
+      //   createdAt:
+      //       (data['createdAt'] as Timestamp?)?.toDate() ??
+      //       _firebaseAuth.currentUser?.metadata.creationTime ??
+      //       DateTime.now(),
+      // );
+      return UserModel.fromFirestore(doc);
     });
   }
 
@@ -47,7 +46,7 @@ class UserService {
     final trimmed = newName.trim();
     if (trimmed.isEmpty) throw Exception('Name cannot be empty');
 
-    await _firestore.collection("users").doc(user.uid).set({
+    await _firestore.collection("users").doc(user.uid).update({
       'fullName': trimmed,
     });
     await user.updateDisplayName(trimmed);

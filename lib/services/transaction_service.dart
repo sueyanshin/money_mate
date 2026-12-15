@@ -17,7 +17,13 @@ class TransactionService {
   }
 
   Stream<List<TransactionModel>> watchTransactions() {
-    return _userTransactionRef
+    final uid = _auth.currentUser?.uid;
+    if (uid == null) return Stream.value([]);
+
+    return _firestore
+        .collection("users")
+        .doc(uid)
+        .collection("transactions")
         .orderBy("dateTime", descending: true)
         .snapshots()
         .map(

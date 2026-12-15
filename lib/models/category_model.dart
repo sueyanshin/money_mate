@@ -7,7 +7,6 @@ enum TransactionType { expense, income }
 class CategoryModel extends Equatable {
   final String id;
   final String name;
-  // final String subtitle;
   final TransactionType type;
   final int iconCodePoint;
   final int colorValue;
@@ -16,7 +15,6 @@ class CategoryModel extends Equatable {
   const new({
     required this.id,
     required this.name,
-    // required this.subtitle,
     required this.type,
     required this.iconCodePoint,
     required this.colorValue,
@@ -30,7 +28,6 @@ class CategoryModel extends Equatable {
   Map<String, dynamic> toMap() {
     return {
       'name': name,
-      // 'subtitle': subtitle,
       'type': type.name,
       'iconCodePoint': iconCodePoint,
       'colorValue': colorValue,
@@ -41,12 +38,11 @@ class CategoryModel extends Equatable {
   factory CategoryModel.fromFirestore(
     DocumentSnapshot<Map<String, dynamic>> doc,
   ) {
-    final data = doc.data()!;
+    final data = doc.data() ?? {};
 
     return CategoryModel(
       id: doc.id,
-      name: doc['name'] ?? "",
-      // subtitle: doc['subtitle'] ?? "",
+      name: doc['name'] as String? ?? "",
       type: TransactionType.values.firstWhere(
         (e) => e.name == data['type'],
         orElse: () => TransactionType.expense,
@@ -69,7 +65,6 @@ class CategoryModel extends Equatable {
     return CategoryModel(
       id: id ?? this.id,
       name: name ?? this.name,
-      // subtitle: subtitle ?? this.subtitle,
       type: type ?? this.type,
       iconCodePoint: iconCodePoint ?? this.iconCodePoint,
       colorValue: colorValue ?? this.colorValue,
@@ -81,7 +76,6 @@ class CategoryModel extends Equatable {
   List<Object?> get props => [
     id,
     name,
-    // subtitle,
     type,
     iconCodePoint,
     colorValue,
