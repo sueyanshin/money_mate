@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:money_mate/core/theme/app_colors.dart';
 
 class ErrorView extends StatelessWidget {
-  const new({super.key, this.errorMessage, this.errorTitle});
+  const new({super.key, this.errorMessage, this.onRetry});
+  // final String? errorMessage;
   final String? errorMessage;
-  final String? errorTitle;
+  final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -19,10 +20,11 @@ class ErrorView extends StatelessWidget {
           children: [
             Icon(Icons.error_outline, color: AppColors.expense, size: 60),
             Text(
-              errorTitle ?? "Something went wrong",
+              errorMessage ?? "Something went wrong",
               style: theme.textTheme.titleLarge!.copyWith(fontSize: 20),
             ),
-            Text(errorMessage ?? "Try again!", textAlign: .center),
+            // Text(errorMessage ?? "Try again!", textAlign: .center),
+            TextButton(onPressed: onRetry, child: Text('Try again')),
           ],
         ),
       ),

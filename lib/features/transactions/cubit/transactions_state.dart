@@ -63,11 +63,8 @@ class TransactionsLoaded extends TransactionsState {
   Map<DateTime, List<TransactionModel>> get groupedByDate {
     final Map<DateTime, List<TransactionModel>> grouped = {};
     for (final tx in filteredTransactions) {
-      final dateKey = DateTime(
-        tx.dateTime.year,
-        tx.dateTime.month,
-        tx.dateTime.day,
-      );
+      final localDate = tx.dateTime.toLocal();
+      final dateKey = DateTime(localDate.year, localDate.month, localDate.day);
       grouped.putIfAbsent(dateKey, () => []).add(tx);
     }
     return grouped;
@@ -84,12 +81,12 @@ class TransactionsLoaded extends TransactionsState {
   double get currentMonthIncome {
     final now = DateTime.now();
     return allTransactions
-        .where(
-          (t) =>
-              t.type == TransactionType.income &&
-              t.dateTime.year == now.year &&
-              t.dateTime.month == now.month,
-        )
+        .where((t) {
+          final localDate = t.dateTime.toLocal();
+          return t.type == TransactionType.income &&
+              localDate.year == now.year &&
+              localDate.month == now.month;
+        })
         .fold(0.0, (sum, t) => sum + t.amount);
   }
 

@@ -55,7 +55,7 @@ class TransactionsCubit extends Cubit<TransactionsState> {
         );
       },
       onError: (e) =>
-          emit(TransactionError(e.toString().replaceFirst("Exeption: ", ""))),
+          emit(TransactionError(e.toString().replaceFirst("Exception: ", ""))),
     );
   }
 

@@ -23,7 +23,7 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
       );
 
   static CategoryModel _findCategoryFromTransaction(TransactionModel tx) {
-    final match = DefaultCategories.all.where((c) => c.id == tx.id);
+    final match = DefaultCategories.all.where((c) => c.id == tx.categoryId);
     if (match.isNotEmpty) return match.first;
 
     return CategoryModel(
@@ -77,13 +77,14 @@ class AddTransactionCubit extends Cubit<AddTransactionState> {
     required String title,
     String? note,
   }) async {
-    if (amount < 0) {
+    if (amount <= 0) {
       emit(
         state.copyWith(
           status: AddTransactionStatus.failure,
           errorMessage: "Please enter an amount greater than 0",
         ),
       );
+      return;
     }
 
     emit(state.copyWith(status: AddTransactionStatus.submitting));

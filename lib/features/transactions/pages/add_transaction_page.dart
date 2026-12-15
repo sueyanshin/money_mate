@@ -84,7 +84,7 @@ class __AddTransactionViewState extends State<_AddTransactionView> {
     final DateTime now = DateTime.now();
     final DateTime? picked = await showDatePicker(
       context: context,
-      initialDate: currentDate,
+      initialDate: currentDate.isAfter(now) ? now : currentDate,
       firstDate: DateTime(2020),
       lastDate: now,
       helpText: "Select Date",

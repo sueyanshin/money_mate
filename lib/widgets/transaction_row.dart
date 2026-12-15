@@ -111,7 +111,7 @@ class TransactionRow extends StatelessWidget {
               crossAxisAlignment: .end,
               children: [
                 Text(
-                  "${isExpense ? '-' : '+'} MMK ${currencyFormat.format(transaction.amount)}",
+                  "${isExpense ? '-' : '+'} ${currencyFormat.format(transaction.amount)} ks",
 
                   style: TextStyle(
                     fontSize: 14,

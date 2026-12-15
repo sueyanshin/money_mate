@@ -90,6 +90,12 @@ class AmountTextFieldCard extends StatelessWidget {
                 if (value == null || value.isEmpty) {
                   return "Please enter an amount";
                 }
+                final parsed = double.tryParse(
+                  value.replaceAll(',', '').trim(),
+                );
+                if (parsed == null || parsed <= 0) {
+                  return "Please enter an amount greater than 0";
+                }
                 return null;
               },
             ),

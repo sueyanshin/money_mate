@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:money_mate/core/theme/app_colors.dart';
 import 'package:money_mate/features/profile/cubit/profile_cubit.dart';
-import 'package:money_mate/features/transactions/cubit/transaction_detail_sheet.dart';
+import 'package:money_mate/features/transactions/widgets/transaction_detail_sheet.dart';
 import 'package:money_mate/features/transactions/cubit/transactions_cubit.dart';
 import 'package:money_mate/features/transactions/cubit/transactions_state.dart';
 import 'package:money_mate/main.dart';
@@ -27,7 +27,7 @@ class HomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final currencyFormat = NumberFormat('#,##0.##');
-    final profileUser = context.watch<ProfileCubit>().state.user;
+    final profileUser = context.select((ProfileCubit c) => c.state.user);
     final authUser = sl<AuthService>().currentUser;
     final displayName = (profileUser?.fullName.isNotEmpty == true)
         ? profileUser!.fullName
@@ -52,7 +52,7 @@ class HomePage extends StatelessWidget {
               return LoadingView();
             }
             if (state is TransactionError) {
-              return ErrorView();
+              return ErrorView(errorMessage: state.message);
             }
 
             final loaded = state as TransactionsLoaded;
@@ -142,13 +142,17 @@ class HomePage extends StatelessWidget {
                             ],
                           ),
                           const SizedBox(height: 8),
-                          Text(
-                            'MMK ${currencyFormat.format(loaded.totalBalance)}',
-                            style: TextStyle(
-                              fontSize: 30,
-                              fontWeight: .bold,
-                              color: Colors.white,
-                              letterSpacing: -0.5,
+                          FittedBox(
+                            fit: .scaleDown,
+                            child: Text(
+                              '${currencyFormat.format(loaded.totalBalance)} ks',
+                              maxLines: 1,
+                              style: TextStyle(
+                                fontSize: 30,
+                                fontWeight: .bold,
+                                color: Colors.white,
+                                letterSpacing: -0.5,
+                              ),
                             ),
                           ),
                           const SizedBox(height: 20),
@@ -238,7 +242,7 @@ class HomePage extends StatelessWidget {
                   )
                 else
                   SliverPadding(
-                    padding: const EdgeInsetsGeometry.fromLTRB(16, 0, 16, 90),
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 90),
 
                     sliver: SliverToBoxAdapter(
                       child: Container(

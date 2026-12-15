@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:money_mate/core/theme/app_colors.dart';
-import 'package:money_mate/features/transactions/cubit/transaction_detail_sheet.dart';
+import 'package:money_mate/features/transactions/widgets/transaction_detail_sheet.dart';
 import 'package:money_mate/features/transactions/cubit/transactions_cubit.dart';
 import 'package:money_mate/features/transactions/cubit/transactions_state.dart';
 import 'package:money_mate/models/category_model.dart';
@@ -39,7 +39,7 @@ class TransactionsPage extends StatelessWidget {
               return LoadingView();
             }
             if (state is TransactionError) {
-              ErrorView(errorMessage: state.message);
+              return ErrorView(errorMessage: state.message);
             }
 
             final loaded = state as TransactionsLoaded;
@@ -223,7 +223,6 @@ class TransactionsPage extends StatelessWidget {
                   child: Padding(
                     padding: .fromLTRB(16, 4, 16, 4),
                     child: Row(
-                      mainAxisAlignment: .spaceBetween,
                       children: [
                         Icon(
                           Icons.touch_app_outlined,
@@ -231,11 +230,13 @@ class TransactionsPage extends StatelessWidget {
                           color: AppColors.primary,
                         ),
                         const SizedBox(width: 4),
-                        Text(
-                          "Tap transaction to edit or view details",
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: AppColors.textMuted,
+                        Expanded(
+                          child: Text(
+                            "Tap transaction to edit or view details",
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: AppColors.textMuted,
+                            ),
                           ),
                         ),
 

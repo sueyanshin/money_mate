@@ -18,6 +18,7 @@ class TransactionDetailSheet extends StatelessWidget {
     return showModalBottomSheet(
       context: context,
       isScrollControlled: true,
+      useRootNavigator: true,
       useSafeArea: true,
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
@@ -76,13 +77,11 @@ class TransactionDetailSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final isExpense = transaction.type == TransactionType.expense;
     final badgeColor = Color(transaction.categoryColorValue);
-    final amountColor = isExpense
-        ? const Color(0xFFDC2626)
-        : const Color(0xFF059669);
+    final amountColor = isExpense ? AppColors.expense : AppColors.success;
 
     final formattedAmount = NumberFormat('#,##0.##').format(transaction.amount);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 40),
       child: Column(
         mainAxisSize: .min,
         children: [
@@ -151,7 +150,7 @@ class TransactionDetailSheet extends StatelessWidget {
           const SizedBox(height: 16),
           // Amount
           Text(
-            '${isExpense ? '-' : '+'} MMK $formattedAmount',
+            '${isExpense ? '-' : '+'} $formattedAmount ks',
             style: TextStyle(
               fontSize: 28,
               fontWeight: .bold,
@@ -218,8 +217,6 @@ class TransactionDetailSheet extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-
-          const SizedBox(height: 100),
         ],
       ),
     );
