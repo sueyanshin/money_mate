@@ -25,16 +25,6 @@ class UserService {
 
     return _firestore.collection("users").doc(uid).snapshots().map((doc) {
       if (!doc.exists) return null;
-
-      // return UserModel(
-      //   uid: doc.id,
-      //   email: data['email'],
-      //   fullName: data['fullName'],
-      //   createdAt:
-      //       (data['createdAt'] as Timestamp?)?.toDate() ??
-      //       _firebaseAuth.currentUser?.metadata.creationTime ??
-      //       DateTime.now(),
-      // );
       return UserModel.fromFirestore(doc);
     });
   }

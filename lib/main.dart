@@ -62,7 +62,7 @@ void setupLocator() {
   sl.registerFactory<AddTransactionCubit>(
     () => AddTransactionCubit(transactionService: sl<TransactionService>()),
   );
-  sl.registerLazySingleton<TransactionsCubit>(
+  sl.registerFactory<TransactionsCubit>(
     () => TransactionsCubit(
       transactionService: sl<TransactionService>(),
       authService: sl<AuthService>(),

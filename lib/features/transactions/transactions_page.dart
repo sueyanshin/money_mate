@@ -12,20 +12,8 @@ import 'package:money_mate/widgets/loading_view.dart';
 import 'package:money_mate/widgets/segment_tab.dart';
 import 'package:money_mate/widgets/transaction_row.dart';
 
-class TranscationsPage extends StatelessWidget {
+class TransactionsPage extends StatelessWidget {
   const new({super.key});
-
-  //   @override
-  //   Widget build(BuildContext context) {
-  //     return BlocProvider(
-  //       create: (context) => sl<TransactionsCubit>()..listenTransactions(),
-  //       child: _TransactionsView(),
-  //     );
-  //   }
-  // }
-
-  // class _TransactionsView extends StatelessWidget {
-  //   const new();
 
   String _formatDateHeader(DateTime date) {
     final now = DateTime.now();

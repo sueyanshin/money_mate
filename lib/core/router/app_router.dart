@@ -7,7 +7,7 @@ import 'package:money_mate/features/home/home_page.dart';
 import 'package:money_mate/features/profile/profile_page.dart';
 import 'package:money_mate/features/reports/report_page.dart';
 import 'package:money_mate/features/transactions/add_transaction_page.dart';
-import 'package:money_mate/features/transactions/transcations_page.dart';
+import 'package:money_mate/features/transactions/transactions_page.dart';
 import 'package:money_mate/core/router/go_router_refresh_stream.dart';
 import 'package:money_mate/main.dart';
 import 'package:money_mate/models/transaction_model.dart';
@@ -64,7 +64,7 @@ class AppRouter {
             routes: [
               GoRoute(
                 path: '/transactions',
-                builder: (context, state) => TranscationsPage(),
+                builder: (context, state) => TransactionsPage(),
               ),
             ],
           ),
