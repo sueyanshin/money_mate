@@ -13,7 +13,7 @@ class ReportCubit extends Cubit<ReportState> {
       );
 
   void syncTransaction(List<TransactionModel> transactions) {
-    emit(state..copyWith(allTransactions: transactions));
+    emit(state.copyWith(allTransactions: transactions));
   }
 
   void setPeriod(ReportPeriod period) {

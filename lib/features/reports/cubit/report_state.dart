@@ -54,10 +54,11 @@ class ReportState extends Equatable {
   });
 
   bool _matchPeriod(DateTime dt, DateTime target) {
+    final localDt = dt.toLocal();
     if (period == ReportPeriod.monthly) {
-      return dt.year == target.year && dt.month == target.month;
+      return localDt.year == target.year && localDt.month == target.month;
     }
-    return dt.year == target.year;
+    return localDt.year == target.year;
   }
 
   DateTime get _previousDate => period == ReportPeriod.monthly

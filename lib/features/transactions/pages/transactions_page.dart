@@ -21,8 +21,8 @@ class TransactionsPage extends StatelessWidget {
     final yesterday = today.subtract(const Duration(days: 1));
     final formatted = DateFormat("MMM d, yyyy").format(date).toUpperCase();
 
-    if (date == today) return "TODAY, $formatted";
-    if (date == yesterday) return "YESTERDAY, $formatted";
+    if (date == today) return "TODAY $formatted";
+    if (date == yesterday) return "YESTERDAY $formatted";
 
     return formatted;
   }
@@ -302,7 +302,7 @@ class TransactionsPage extends StatelessWidget {
                                     ),
                                   ),
                                   Text(
-                                    '${isNetPositive ? '+' : '-'} MMK ${currencyFormat.format(dayNet.abs())}',
+                                    '${isNetPositive ? '+' : '-'} ${currencyFormat.format(dayNet.abs())} ks',
                                     style: TextStyle(
                                       fontSize: 12,
                                       fontWeight: .bold,

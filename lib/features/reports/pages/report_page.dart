@@ -4,7 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:money_mate/core/theme/app_colors.dart';
 import 'package:money_mate/features/reports/cubit/report_cubit.dart';
 import 'package:money_mate/features/reports/cubit/report_state.dart';
-import 'package:money_mate/features/reports/expense_donut_chart.dart';
+import 'package:money_mate/features/reports/widgets/expense_donut_chart.dart';
 import 'package:money_mate/features/transactions/cubit/transactions_cubit.dart';
 import 'package:money_mate/features/transactions/cubit/transactions_state.dart';
 import 'package:money_mate/models/transaction_model.dart';
@@ -15,7 +15,7 @@ class ReportPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final txState = context.watch<TransactionsCubit>().state;
+    final txState = context.read<TransactionsCubit>().state;
     final List<TransactionModel> initialTxs = txState is TransactionsLoaded
         ? txState.allTransactions
         : const [];
@@ -295,28 +295,31 @@ class _ReportView extends StatelessWidget {
                               mainAxisAlignment: .spaceBetween,
                               crossAxisAlignment: .start,
                               children: [
-                                Column(
-                                  crossAxisAlignment: .start,
-                                  children: [
-                                    Text(
-                                      'Expense Breakdown',
-                                      style: TextStyle(
-                                        fontWeight: .bold,
-                                        fontSize: 16,
-                                        color: AppColors.textPrimary,
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: .start,
+                                    children: [
+                                      Text(
+                                        'Expense Breakdown',
+                                        style: TextStyle(
+                                          fontWeight: .bold,
+                                          fontSize: 16,
+                                          color: AppColors.textPrimary,
+                                        ),
                                       ),
-                                    ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      'Tap segments or categories to inspect',
-                                      style: TextStyle(
-                                        fontWeight: .bold,
-                                        fontSize: 12,
-                                        color: AppColors.textMuted,
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        'Tap segments or categories to inspect',
+                                        style: TextStyle(
+                                          fontWeight: .bold,
+                                          fontSize: 12,
+                                          color: AppColors.textMuted,
+                                        ),
                                       ),
-                                    ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
+                                const SizedBox(width: 8),
                                 Container(
                                   padding: .symmetric(
                                     horizontal: 10,
@@ -538,7 +541,7 @@ String _buildInsightMessage(ReportState state, NumberFormat format) {
     final comparison = (state.prevExpense > 0 && diff < 0)
         ? 'Your spending is ${format.format(diff.abs())} ks below last period'
         : '';
-    return 'Great job! You have saved ${state.savingsRate.toStringAsFixed(0)}% of your income this period.$comparison';
+    return 'Great job! You have saved ${state.savingsRate.toStringAsFixed(0)}% of your income this period. $comparison';
   }
   return 'Your expenses exceeded your income this period. Review your top spending categories below to adjust your badget';
 }
