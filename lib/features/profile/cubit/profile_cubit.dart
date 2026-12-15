@@ -75,13 +75,19 @@ class ProfileCubit extends Cubit<ProfileState> {
           fullName: trimmed,
           createdAt: authUser.metadata.creationTime ?? DateTime.now(),
         );
+    final previousUser = state.user;
     emit(
       state.copyWith(
         user: currentUser.copyWith(fullName: trimmed),
         isLoading: false,
       ),
     );
-    await _userService.updateFullName(trimmed);
+    try {
+      await _userService.updateFullName(trimmed);
+    } catch (e) {
+      emit(state.copyWith(user: previousUser));
+      rethrow;
+    }
   }
 
   @override

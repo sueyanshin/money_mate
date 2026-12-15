@@ -93,7 +93,7 @@ class Main extends StatelessWidget {
       providers: [
         BlocProvider(lazy: false, create: (context) => sl<TransactionsCubit>()),
 
-        BlocProvider(create: (_) => sl<ProfileCubit>()..listenProfile()),
+        BlocProvider(lazy: false, create: (_) => sl<ProfileCubit>()),
       ],
       child: MaterialApp.router(
         routerConfig: AppRouter.router,

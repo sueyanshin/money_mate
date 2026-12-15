@@ -56,7 +56,7 @@ class ProfilePage extends StatelessWidget {
                 onPressed: isSaving
                     ? null
                     : () async {
-                        if (controller.text.isEmpty) return;
+                        if (controller.text.trim().isEmpty) return;
 
                         setDialogState(() => isSaving = true);
                         try {
@@ -72,6 +72,7 @@ class ProfilePage extends StatelessWidget {
                             );
                           }
                         }
+                        controller.dispose();
                       },
                 child: isSaving ? Text('Saving...') : Text('Save'),
               ),
@@ -259,12 +260,13 @@ class ProfilePage extends StatelessWidget {
                               _SettingsTile(
                                 icon: Icons.badge_outlined,
                                 title: 'Personal Information',
-                                subtitle: 'Update your dispkay name',
+                                subtitle: 'Update your display name',
                                 trailing: Icon(
                                   Icons.chevron_right,
                                   color: AppColors.textMuted,
                                 ),
-                                onTap: () {},
+                                onTap: () =>
+                                    _showEditNameDialog(context, fullName),
                               ),
                               _TileDivider(),
                               _SettingsTile(
