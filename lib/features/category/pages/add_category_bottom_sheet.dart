@@ -95,10 +95,9 @@ class _AddCategoryBottomSheetState extends State<AddCategoryBottomSheet> {
       _nameController.text = existing.name;
       _selectedType = existing.type;
       _selectedColorValue = existing.colorValue;
-      _selectedIcon = IconData(
-        // ignore: non_const_argument_for_const_parameter
-        existing.iconCodePoint,
-        fontFamily: 'MaterialIcons',
+      _selectedIcon = _presetIcons.firstWhere(
+        (icon) => icon.codePoint == existing.iconCodePoint,
+        orElse: () => _presetIcons.first,
       );
     } else {
       _selectedType = widget.initialType;
@@ -117,7 +116,6 @@ class _AddCategoryBottomSheetState extends State<AddCategoryBottomSheet> {
     final name = _nameController.text.trim();
 
     if (name.isEmpty) {
-      context.showSnackBar("Please enter a category name");
       return;
     }
 
@@ -125,26 +123,33 @@ class _AddCategoryBottomSheetState extends State<AddCategoryBottomSheet> {
       _isSaving = true;
     });
 
-    if (_isEditing) {
-      final updated = widget.existingCategory!.copyWith(
-        name: name,
-        type: _selectedType,
-        iconCodePoint: _selectedIcon.codePoint,
-        colorValue: _selectedColorValue,
-      );
+    try {
+      if (_isEditing) {
+        final updated = widget.existingCategory!.copyWith(
+          name: name,
+          type: _selectedType,
+          iconCodePoint: _selectedIcon.codePoint,
+          colorValue: _selectedColorValue,
+        );
 
-      await context.read<CategoryCubit>().updateCategory(updated);
-    } else {
-      await context.read<CategoryCubit>().addCategory(
-        title: name,
-        type: _selectedType,
-        iconCodePoint: _selectedIcon.codePoint,
-        colorValue: _selectedColorValue,
-      );
-    }
+        await context.read<CategoryCubit>().updateCategory(updated);
+      } else {
+        await context.read<CategoryCubit>().addCategory(
+          title: name,
+          type: _selectedType,
+          iconCodePoint: _selectedIcon.codePoint,
+          colorValue: _selectedColorValue,
+        );
+      }
 
-    if (mounted) {
-      Navigator.of(context).pop();
+      if (mounted) {
+        Navigator.of(context).pop();
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _isSaving = false);
+        context.showSnackBar(e.toString().replaceFirst('Exception: ', ''));
+      }
     }
   }
 
@@ -220,6 +225,7 @@ class _AddCategoryBottomSheetState extends State<AddCategoryBottomSheet> {
 
             // Category Name Field
             PrimaryTextField(
+              isEnable: !_isSaving,
               controller: _nameController,
               label: "Category Name",
               hint: "e.g. Coffee, Rent, Freelance",

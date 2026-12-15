@@ -4,7 +4,7 @@ import 'package:money_mate/core/extensions/snackbar_extension.dart';
 import 'package:money_mate/core/theme/app_colors.dart';
 import 'package:money_mate/features/category/cubit/category_cubit.dart';
 import 'package:money_mate/features/category/cubit/category_state.dart';
-import 'package:money_mate/features/transactions/add_category_bottom_sheet.dart';
+import 'package:money_mate/features/category/pages/add_category_bottom_sheet.dart';
 import 'package:money_mate/main.dart';
 import 'package:money_mate/models/category_model.dart';
 import 'package:money_mate/widgets/empty_view.dart';
@@ -44,7 +44,7 @@ class _ManageCategoriesViewState extends State<_ManageCategoriesView> {
       builder: (dialogContext) => AlertDialog(
         title: const Text('Delete Category'),
         content: Text(
-          'Delete ${category.name}? Existing transactions using this history will keep their history.',
+          'Delete ${category.name}? Existing transactions using this category will keep their history.',
         ),
         actions: [
           TextButton(
@@ -60,7 +60,7 @@ class _ManageCategoriesViewState extends State<_ManageCategoriesView> {
       ),
     );
     if (confirmed == true) {
-      categoryCubit.deleteCategory(category);
+      await categoryCubit.deleteCategory(category);
       if (context.mounted) {
         context.showSnackBar("${category.name} deleted");
       }
@@ -148,7 +148,7 @@ class _ManageCategoriesViewState extends State<_ManageCategoriesView> {
                 ),
                 Expanded(
                   child: ListView(
-                    padding: .fromLTRB(16, 16, 16, 32),
+                    padding: .fromLTRB(0, 16, 0, 32),
 
                     children: [
                       // Custom categories section
@@ -292,12 +292,7 @@ class _CategoryManageTile extends StatelessWidget {
               color: badgeColor.withValues(alpha: 0.14),
               borderRadius: .circular(12),
             ),
-            child: Icon(
-              // ignore: non_const_argument_for_const_parameter
-              IconData(category.iconCodePoint, fontFamily: 'MaterialIcons'),
-              color: badgeColor,
-              size: 20,
-            ),
+            child: Icon(category.icon, color: category.color, size: 20),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -321,6 +316,7 @@ class _CategoryManageTile extends StatelessWidget {
                 mainAxisSize: .min,
                 children: [
                   Icon(Icons.lock_outline, size: 12, color: Color(0xFF64748B)),
+                  const SizedBox(width: 4),
                   Text(
                     'Default',
                     style: TextStyle(
