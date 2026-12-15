@@ -26,7 +26,7 @@ class SignUpCubit extends Cubit<SignUpState> {
       final firebaseUser = credential.user;
 
       if (firebaseUser == null) {
-        emit(const SignUpFailure("Failed to retrieve user detials."));
+        emit(const SignUpFailure("Failed to retrieve user details."));
         return;
       }
 
@@ -37,13 +37,9 @@ class SignUpCubit extends Cubit<SignUpState> {
         createdAt: DateTime.now(),
       );
       await _userService.createUserProfile(newUser);
-      emit(SignUpSuccess(firebaseUser));
+      if (!isClosed) emit(SignUpSuccess(firebaseUser));
     } catch (e) {
       emit(SignUpFailure(e.toString().replaceFirst('Exception: ', "")));
     }
-  }
-
-  Future<void> signOut() async {
-    await _authService.signOut();
   }
 }

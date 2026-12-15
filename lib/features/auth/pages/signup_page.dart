@@ -28,8 +28,8 @@ class _SignUpForm extends StatefulWidget {
 class _SignUpFormState extends State<_SignUpForm> {
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
-  final TextEditingController _passswordController = TextEditingController();
-  final TextEditingController _cPassswordController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
+  final TextEditingController _cPasswordController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
   bool isPasswordVisible = false;
   bool isCPasswordVisible = false;
@@ -39,7 +39,7 @@ class _SignUpFormState extends State<_SignUpForm> {
     context.read<SignUpCubit>().signUp(
       fullName: _nameController.text,
       email: _emailController.text,
-      password: _passswordController.text,
+      password: _passwordController.text,
     );
 
     return true;
@@ -49,8 +49,8 @@ class _SignUpFormState extends State<_SignUpForm> {
   void dispose() {
     _nameController.dispose();
     _emailController.dispose();
-    _passswordController.dispose();
-    _cPassswordController.dispose();
+    _passwordController.dispose();
+    _cPasswordController.dispose();
     super.dispose();
   }
 
@@ -125,10 +125,13 @@ class _SignUpFormState extends State<_SignUpForm> {
                               hint: 'mgmg@example.com',
                               prefixIcon: Icons.email_outlined,
                               isEnable: !isLoading,
-
                               validator: (value) {
                                 if (value == null || value.isEmpty) {
                                   return "Email address is required";
+                                }
+                                if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$')
+                                    .hasMatch(value.trim())) {
+                                  return "Please enter a valid email address";
                                 }
 
                                 return null;
@@ -137,14 +140,14 @@ class _SignUpFormState extends State<_SignUpForm> {
 
                             // Password
                             PrimaryTextField(
-                              controller: _passswordController,
+                              controller: _passwordController,
                               label: 'Password',
                               hint: 'Enter your password',
                               isPassword: true,
                               isEnable: !isLoading,
 
                               obscureText: !isPasswordVisible,
-                              prefixIcon: Icons.email_outlined,
+                              prefixIcon: Icons.lock_outline,
                               suffixIcon: IconButton(
                                 onPressed: () {
                                   setState(() {
@@ -170,13 +173,13 @@ class _SignUpFormState extends State<_SignUpForm> {
                             ),
                             // Confirm Password
                             PrimaryTextField(
-                              controller: _cPassswordController,
+                              controller: _cPasswordController,
                               label: 'Confirm Password',
                               hint: 'Enter your password',
                               isPassword: true,
                               isEnable: !isLoading,
                               obscureText: !isCPasswordVisible,
-                              prefixIcon: Icons.email_outlined,
+                              prefixIcon: Icons.lock_outline,
                               suffixIcon: IconButton(
                                 onPressed: () {
                                   setState(() {
@@ -195,8 +198,8 @@ class _SignUpFormState extends State<_SignUpForm> {
                                   return "Re-enter your password";
                                 }
 
-                                if (_passswordController.text !=
-                                    _cPassswordController.text) {
+                                if (_passwordController.text !=
+                                    _cPasswordController.text) {
                                   return "Passwords do not match";
                                 }
                                 return null;
@@ -225,9 +228,9 @@ class _SignUpFormState extends State<_SignUpForm> {
                     spacing: 8,
                     mainAxisAlignment: .center,
                     children: [
-                      Text("Don't have an account?"),
+                      Text("Already have an account?"),
                       InkWell(
-                        onTap: () => context.pop(),
+                        onTap: isLoading ? null : () => context.pop(),
                         child: Text(
                           'Login',
                           style: TextStyle(

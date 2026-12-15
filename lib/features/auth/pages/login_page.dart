@@ -27,7 +27,7 @@ class _LoginView extends StatefulWidget {
 
 class __LoginViewState extends State<_LoginView> {
   final TextEditingController _emailController = TextEditingController();
-  final TextEditingController _passswordController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
   bool isPasswordVisible = false;
 
@@ -36,7 +36,7 @@ class __LoginViewState extends State<_LoginView> {
 
     context.read<LoginCubit>().login(
       email: _emailController.text,
-      password: _passswordController.text,
+      password: _passwordController.text,
     );
     return true;
   }
@@ -44,7 +44,7 @@ class __LoginViewState extends State<_LoginView> {
   @override
   void dispose() {
     _emailController.dispose();
-    _passswordController.dispose();
+    _passwordController.dispose();
     super.dispose();
   }
 
@@ -115,17 +115,21 @@ class __LoginViewState extends State<_LoginView> {
                                 if (value == null || value.isEmpty) {
                                   return "Email address is required";
                                 }
+                                if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$')
+                                    .hasMatch(value.trim())) {
+                                  return "Please enter a valid email address";
+                                }
                                 return null;
                               },
                             ),
                             PrimaryTextField(
-                              controller: _passswordController,
+                              controller: _passwordController,
                               label: 'Password',
                               hint: 'Enter your password',
                               isPassword: true,
                               isEnable: !isLoading,
                               obscureText: !isPasswordVisible,
-                              prefixIcon: Icons.email_outlined,
+                              prefixIcon: Icons.lock_outline,
                               suffixIcon: IconButton(
                                 onPressed: () {
                                   setState(() {
@@ -174,7 +178,7 @@ class __LoginViewState extends State<_LoginView> {
                     children: [
                       Text("Don't have an account?"),
                       InkWell(
-                        onTap: () => context.push("/signup"),
+                        onTap: isLoading ? null : () => context.push("/signup"),
                         child: Text(
                           'Sign Up Free',
                           style: TextStyle(

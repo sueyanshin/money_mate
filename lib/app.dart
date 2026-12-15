@@ -50,7 +50,7 @@ class App extends StatelessWidget {
               index: 1,
               onPressed: _onTap,
             ),
-            const SizedBox(width: 48),
+            const SizedBox(width: 40),
             _buildTabItem(
               unselectedIcon: Icons.bar_chart_outlined,
               selectedIcon: Icons.bar_chart_rounded,
