@@ -54,25 +54,18 @@ class _AppState extends State<App> {
   Widget build(BuildContext context) {
     return Scaffold(
       extendBody: true,
-      body:
-          // StreamBuilder<List<ConnectivityResult>>(
-          //   stream: Connectivity().onConnectivityChanged,
-          //   builder: (context, snapshot) {
-          //     final results = snapshot.data ?? [];
-          //     final isOffline = results.contains(ConnectivityResult.none);
-          // return
-          Column(
-            children: [
-              if (_isOffline) const _OfflineBanner(),
-              Expanded(
-                child: MediaQuery.removePadding(
-                  context: context,
-                  removeTop: _isOffline,
-                  child: widget.navigationShell,
-                ),
-              ),
-            ],
+      body: Column(
+        children: [
+          if (_isOffline) const _OfflineBanner(),
+          Expanded(
+            child: MediaQuery.removePadding(
+              context: context,
+              removeTop: _isOffline,
+              child: widget.navigationShell,
+            ),
           ),
+        ],
+      ),
       //   },
       // ),
       floatingActionButtonLocation: .centerDocked,

@@ -54,11 +54,11 @@ dev_dependencies:
 flutter_launcher_icons:
   android: "launcher_icon"
   ios: true
-  image_path: "assets/images/money-mate.png"
+  image_path: "assets/images/money-mate.jpeg"
   min_sdk_android: 21
   remove_alpha_ios: true
   adaptive_icon_background: "#fff" 
-  adaptive_icon_foreground: "assets/images/money-mate.png"
+  adaptive_icon_foreground: "assets/images/money-mate.jpeg"
 
 
   # The "flutter_lints" package below contains a set of recommended lints to
