@@ -35,9 +35,10 @@ class TransactionService {
 
   Future<void> addTransactions(TransactionModel transaction) async {
     try {
-      final docRef = _userTransactionRef.doc();
-      final newTransaction = transaction.copyWith(id: docRef.id);
-      await docRef.set(newTransaction.toMap());
+      final ref = _userTransactionRef;
+      await ref
+          .add(transaction.toMap())
+          .timeout(const Duration(seconds: 3), onTimeout: () => ref.doc());
     } on FirebaseException catch (e) {
       throw Exception(e.message ?? "Failed to add transaction");
     }

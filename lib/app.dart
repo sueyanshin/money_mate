@@ -1,15 +1,52 @@
+import 'dart:async';
+
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:money_mate/core/theme/app_colors.dart';
 
-class App extends StatelessWidget {
+class App extends StatefulWidget {
   const new({super.key, required this.navigationShell});
   final StatefulNavigationShell navigationShell;
 
+  @override
+  State<App> createState() => _AppState();
+}
+
+class _AppState extends State<App> {
+  late final StreamSubscription<List<ConnectivityResult>> _connectivitySub;
+  bool _isOffline = false;
+
+  @override
+  void initState() {
+    super.initState();
+    Connectivity().checkConnectivity().then(_updateStatus);
+    _connectivitySub = Connectivity().onConnectivityChanged.listen(
+      _updateStatus,
+    );
+  }
+
+  void _updateStatus(List<ConnectivityResult> results) {
+    final offline =
+        results.isNotEmpty &&
+        results.every((r) => r == ConnectivityResult.none);
+
+    if (mounted && _isOffline != offline) {
+      setState(() => _isOffline = offline);
+    }
+    debugPrint('Connectivity: $results');
+  }
+
+  @override
+  void dispose() {
+    _connectivitySub.cancel();
+    super.dispose();
+  }
+
   void _onTap(int index) {
-    navigationShell.goBranch(
+    widget.navigationShell.goBranch(
       index,
-      initialLocation: index == navigationShell.currentIndex,
+      initialLocation: index == widget.navigationShell.currentIndex,
     );
   }
 
@@ -17,7 +54,27 @@ class App extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       extendBody: true,
-      body: navigationShell,
+      body:
+          // StreamBuilder<List<ConnectivityResult>>(
+          //   stream: Connectivity().onConnectivityChanged,
+          //   builder: (context, snapshot) {
+          //     final results = snapshot.data ?? [];
+          //     final isOffline = results.contains(ConnectivityResult.none);
+          // return
+          Column(
+            children: [
+              if (_isOffline) const _OfflineBanner(),
+              Expanded(
+                child: MediaQuery.removePadding(
+                  context: context,
+                  removeTop: _isOffline,
+                  child: widget.navigationShell,
+                ),
+              ),
+            ],
+          ),
+      //   },
+      // ),
       floatingActionButtonLocation: .centerDocked,
       floatingActionButton: FloatingActionButton(
         onPressed: () {
@@ -78,7 +135,7 @@ class App extends StatelessWidget {
     required int index,
     required ValueChanged<int> onPressed,
   }) {
-    final isSelected = navigationShell.currentIndex == index;
+    final isSelected = widget.navigationShell.currentIndex == index;
     Color color = isSelected ? AppColors.primary : AppColors.textMuted;
     IconData icon = isSelected ? selectedIcon : unselectedIcon;
     return Expanded(
@@ -97,6 +154,37 @@ class App extends StatelessWidget {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _OfflineBanner extends StatelessWidget {
+  const _OfflineBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      color: Colors.orange.shade800,
+      padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 16),
+      child: const SafeArea(
+        bottom: false,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.wifi_off, color: Colors.white, size: 14),
+            SizedBox(width: 8),
+            Flexible(
+              child: Text(
+                'You are offline. Changes will sync automatically.',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(color: Colors.white, fontSize: 12),
+              ),
+            ),
+          ],
         ),
       ),
     );
