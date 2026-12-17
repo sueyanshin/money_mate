@@ -1,65 +1,75 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:money_mate/core/theme/app_colors.dart';
-import 'package:money_mate/features/transactions/cubit/add_transaction_cubit.dart';
 import 'package:money_mate/models/category_model.dart';
 
 class CategoryCard extends StatelessWidget {
-  const new({super.key, required this.category, required this.isSelected});
+  const CategoryCard({
+    super.key,
+    required this.category,
+    required this.isSelected,
+    required this.onTap,
+  });
 
   final CategoryModel category;
   final bool isSelected;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return InkWell(
-      borderRadius: .circular(20),
-      onTap: () {
-        context.read<AddTransactionCubit>().selectCategory(category);
-      },
-      child: Card(
+
+    return Card(
+      margin: EdgeInsets.zero,
+      elevation: 0,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: onTap,
         child: AnimatedContainer(
-          alignment: .center,
-          duration: Duration(milliseconds: 200),
-          padding: const EdgeInsets.all(16.0),
+          alignment: Alignment.center,
+          duration: const Duration(milliseconds: 200),
+          padding: const EdgeInsets.all(12.0),
           decoration: BoxDecoration(
-            borderRadius: .circular(20),
+            borderRadius: BorderRadius.circular(20),
             color: isSelected
                 ? AppColors.primaryMintAccent.withValues(alpha: 0.15)
                 : Colors.white,
-            border: .all(
+            border: Border.all(
               color: isSelected ? AppColors.primary : Colors.transparent,
               width: isSelected ? 1.5 : 1,
             ),
           ),
           child: Column(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
             spacing: 8,
             children: [
               Container(
-                padding: .all(8),
+                padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  // color: Colors.white,
                   color: Color(category.colorValue).withValues(alpha: 0.15),
-
-                  borderRadius: .circular(20),
+                  borderRadius: BorderRadius.circular(20),
                 ),
                 child: Icon(
-                  category.icon,
-                  // color: AppColors.primary,
+                  // ignore: non_const_argument_for_const_parameter
+                  IconData(category.iconCodePoint, fontFamily: 'MaterialIcons'),
                   color: Color(category.colorValue),
                 ),
               ),
-              Text(
-                category.name,
-                maxLines: 2,
-                overflow: .ellipsis,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: isSelected ? .bold : .w500,
-                  color: isSelected
-                      ? theme.colorScheme.onPrimaryContainer
-                      : Colors.black87,
+              Flexible(
+                child: Text(
+                  category.name,
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                    color: isSelected
+                        ? theme.colorScheme.onPrimaryContainer
+                        : Colors.black87,
+                  ),
                 ),
               ),
             ],

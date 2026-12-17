@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:money_mate/core/constants/default_categories.dart';
 import 'package:money_mate/core/extensions/snackbar_extension.dart';
 import 'package:money_mate/core/theme/app_colors.dart';
 import 'package:money_mate/features/category/cubit/category_cubit.dart';
@@ -54,6 +55,7 @@ class __AddTransactionViewState extends State<_AddTransactionView> {
   final _noteController = TextEditingController();
   final _dateController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
+  String? _lastAutoTitle;
 
   @override
   void initState() {
@@ -68,6 +70,9 @@ class __AddTransactionViewState extends State<_AddTransactionView> {
       _dateController.text = DateFormat("MMM d, yyyy").format(tx.dateTime);
     } else {
       _dateController.text = DateFormat("MMM d, yyyy").format(DateTime.now());
+      final initialCatName = DefaultCategories.expense.first.name;
+      _titleController.text = initialCatName;
+      _lastAutoTitle = initialCatName;
     }
   }
 
@@ -78,6 +83,16 @@ class __AddTransactionViewState extends State<_AddTransactionView> {
     _dateController.dispose();
     _noteController.dispose();
     super.dispose();
+  }
+
+  void _onCategoryTapped(CategoryModel category) {
+    context.read<AddTransactionCubit>().selectCategory(category);
+    final currentText = _titleController.text.trim();
+    // auto-fill
+    if (currentText.isEmpty || currentText == _lastAutoTitle) {
+      _titleController.text = category.name;
+      _lastAutoTitle = category.name;
+    }
   }
 
   Future<void> _selectDate(DateTime currentDate) async {
@@ -122,6 +137,13 @@ class __AddTransactionViewState extends State<_AddTransactionView> {
 
     return BlocConsumer<AddTransactionCubit, AddTransactionState>(
       listener: (context, state) {
+        // sync auto-filled title when expense/income switch
+        final currentText = _titleController.text.trim();
+        if (currentText.isEmpty || currentText == _lastAutoTitle) {
+          _titleController.text = state.selectedCategory.name;
+          _lastAutoTitle = state.selectedCategory.name;
+        }
+
         if (state.status == AddTransactionStatus.failure &&
             state.errorMessage != null) {
           context.showSnackBar(
@@ -260,6 +282,7 @@ class __AddTransactionViewState extends State<_AddTransactionView> {
                           return CategoryCard(
                             category: category,
                             isSelected: isSelected,
+                            onTap: () => _onCategoryTapped(category),
                           );
                         }),
                       );
@@ -274,17 +297,31 @@ class __AddTransactionViewState extends State<_AddTransactionView> {
                       child: Column(
                         spacing: 20,
                         children: [
-                          PrimaryTextField(
-                            controller: _titleController,
-                            label: "Title",
+                          ValueListenableBuilder<TextEditingValue>(
+                            valueListenable: _titleController,
 
-                            hint: "City Mart Groceries",
-                            prefixIcon: Icons.shopping_bag_outlined,
-                            validator: (value) {
-                              if (value == null || value.isEmpty) {
-                                return "Please enter transaction title";
-                              }
-                              return null;
+                            builder: (context, value, _) {
+                              return PrimaryTextField(
+                                controller: _titleController,
+                                label: "Title",
+                                hint: "City Mart Groceries",
+                                prefixIcon: Icons.shopping_bag_outlined,
+                                suffixIcon: value.text.isNotEmpty
+                                    ? IconButton(
+                                        onPressed: () {
+                                          _titleController.clear();
+                                        },
+                                        icon: Icon(Icons.close, size: 18),
+                                        tooltip: 'Clear title',
+                                      )
+                                    : null,
+                                validator: (value) {
+                                  if (value == null || value.isEmpty) {
+                                    return "Please enter transaction title";
+                                  }
+                                  return null;
+                                },
+                              );
                             },
                           ),
                           PrimaryTextField(
