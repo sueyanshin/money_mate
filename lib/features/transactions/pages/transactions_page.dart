@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:money_mate/core/extensions/theme_extension.dart';
 import 'package:money_mate/core/theme/app_colors.dart';
 import 'package:money_mate/features/transactions/widgets/transaction_detail_sheet.dart';
 import 'package:money_mate/features/transactions/cubit/transactions_cubit.dart';
@@ -59,7 +60,7 @@ class TransactionsPage extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 24,
                             fontWeight: .bold,
-                            color: AppColors.textPrimary,
+                            color: context.textPrimary,
                           ),
                         ),
                         const SizedBox(height: 2),
@@ -67,7 +68,7 @@ class TransactionsPage extends StatelessWidget {
                           "Track where money goes",
                           style: TextStyle(
                             fontSize: 13,
-                            color: AppColors.textMuted,
+                            color: context.textSecondary,
                           ),
                         ),
                       ],
@@ -82,8 +83,11 @@ class TransactionsPage extends StatelessWidget {
                     child: Container(
                       padding: .all(16),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: context.cardBg,
                         borderRadius: .circular(20),
+                        border: context.isDark
+                            ? Border.all(color: context.borderColor)
+                            : null,
                         boxShadow: [
                           BoxShadow(
                             color: Colors.black.withValues(alpha: 0.03),
@@ -112,7 +116,7 @@ class TransactionsPage extends StatelessWidget {
                                   Icon(
                                     Icons.calendar_today_outlined,
                                     size: 18,
-                                    color: AppColors.primary,
+                                    color: context.textPrimary,
                                   ),
                                   const SizedBox(width: 8),
                                   Text(
@@ -121,7 +125,7 @@ class TransactionsPage extends StatelessWidget {
                                     style: TextStyle(
                                       fontSize: 16,
                                       fontWeight: .bold,
-                                      color: AppColors.textPrimary,
+                                      color: context.textPrimary,
                                     ),
                                   ),
                                 ],
@@ -147,8 +151,8 @@ class TransactionsPage extends StatelessWidget {
                                   icon: Icons.south,
                                   amountText:
                                       "+ MMK\n${currencyFormat.format(loaded.monthlyTotalIn)}",
-                                  bgColor: AppColors.successBg,
-                                  accentColor: AppColors.success,
+                                  bgColor: context.incomeBg,
+                                  accentColor: context.incomeAccent,
                                 ),
                               ),
                               const SizedBox(width: 12),
@@ -158,8 +162,8 @@ class TransactionsPage extends StatelessWidget {
                                   icon: Icons.north,
                                   amountText:
                                       "- MMK\n${currencyFormat.format(loaded.monthlyTotalOut)}",
-                                  bgColor: AppColors.expenseBg,
-                                  accentColor: AppColors.expense,
+                                  bgColor: context.expenseBg,
+                                  accentColor: context.expenseAccent,
                                 ),
                               ),
                             ],
@@ -177,7 +181,7 @@ class TransactionsPage extends StatelessWidget {
                     child: Container(
                       padding: const .all(4),
                       decoration: BoxDecoration(
-                        color: AppColors.infoBg.withValues(alpha: 0.6),
+                        color: context.subtleSurface,
                         borderRadius: .circular(25),
                       ),
                       child: Row(
@@ -235,7 +239,7 @@ class TransactionsPage extends StatelessWidget {
                             "Tap transaction to edit or view details",
                             style: TextStyle(
                               fontSize: 11,
-                              color: AppColors.textMuted,
+                              color: context.textSecondary,
                             ),
                           ),
                         ),
@@ -245,7 +249,7 @@ class TransactionsPage extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: .w500,
-                            color: AppColors.textMuted,
+                            color: context.textSecondary,
                           ),
                         ),
                       ],
@@ -295,10 +299,11 @@ class TransactionsPage extends StatelessWidget {
                                 children: [
                                   Text(
                                     _formatDateHeader(date),
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 12,
                                       fontWeight: .bold,
                                       letterSpacing: 0.3,
+                                      color: context.textSecondary,
                                     ),
                                   ),
                                   Text(
@@ -307,8 +312,8 @@ class TransactionsPage extends StatelessWidget {
                                       fontSize: 12,
                                       fontWeight: .bold,
                                       color: isNetPositive
-                                          ? AppColors.success
-                                          : AppColors.expense,
+                                          ? context.incomeAccent
+                                          : context.expenseAccent,
                                     ),
                                   ),
                                 ],
@@ -317,8 +322,11 @@ class TransactionsPage extends StatelessWidget {
                             // Grouped White Card for all transactions on this date
                             Container(
                               decoration: BoxDecoration(
-                                color: Colors.white,
+                                color: context.cardBg,
                                 borderRadius: .circular(18),
+                                border: context.isDark
+                                    ? Border.all(color: context.borderColor)
+                                    : null,
                                 boxShadow: [
                                   BoxShadow(
                                     color: Colors.black.withValues(alpha: 0.02),
@@ -328,13 +336,14 @@ class TransactionsPage extends StatelessWidget {
                                 ],
                               ),
                               child: ListView.separated(
+                                padding: .zero,
                                 shrinkWrap: true,
                                 physics: const NeverScrollableScrollPhysics(),
                                 separatorBuilder: (_, _) => Divider(
                                   height: 1,
                                   indent: 68,
                                   endIndent: 16,
-                                  color: Colors.grey.shade100,
+                                  color: context.borderColor,
                                 ),
                                 itemCount: dayTransactions.length,
                                 itemBuilder: (context, txIndex) {

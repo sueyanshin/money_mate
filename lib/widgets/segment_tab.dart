@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:money_mate/core/extensions/theme_extension.dart';
 import 'package:money_mate/core/theme/app_colors.dart';
 
 class SegmentTab extends StatelessWidget {
@@ -32,7 +33,7 @@ class SegmentTab extends StatelessWidget {
           style: TextStyle(
             fontSize: 13,
             fontWeight: .bold,
-            color: isSelected ? Colors.white : const Color(0xFF475569),
+            color: isSelected ? Colors.white : context.textSecondary,
           ),
         ),
       ),

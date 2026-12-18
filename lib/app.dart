@@ -3,10 +3,11 @@ import 'dart:async';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:money_mate/core/extensions/theme_extension.dart';
 import 'package:money_mate/core/theme/app_colors.dart';
 
 class App extends StatefulWidget {
-  const new({super.key, required this.navigationShell});
+  const App({super.key, required this.navigationShell});
   final StatefulNavigationShell navigationShell;
 
   @override
@@ -28,8 +29,7 @@ class _AppState extends State<App> {
 
   void _updateStatus(List<ConnectivityResult> results) {
     final offline =
-        results.isNotEmpty &&
-        results.every((r) => r == ConnectivityResult.none);
+        results.isEmpty || results.every((r) => r == ConnectivityResult.none);
 
     if (mounted && _isOffline != offline) {
       setState(() => _isOffline = offline);
@@ -66,27 +66,31 @@ class _AppState extends State<App> {
           ),
         ],
       ),
-      //   },
-      // ),
-      floatingActionButtonLocation: .centerDocked,
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
       floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          context.push("/add-transaction");
-        },
+        onPressed: () => context.push('/add-transaction'),
+        backgroundColor: AppColors.primary,
+        foregroundColor: Colors.white,
         shape: const CircleBorder(),
         tooltip: 'Add new',
-        elevation: 0,
-        child: Icon(Icons.add),
+        elevation: 2,
+        child: const Icon(Icons.add),
       ),
       bottomNavigationBar: BottomAppBar(
-        color: Colors.white,
-        shape: CircularNotchedRectangle(),
+        color: context.cardBg,
+        surfaceTintColor: Colors.transparent,
+        shadowColor: Colors.black.withValues(
+          alpha: context.isDark ? 0.45 : 0.1,
+        ),
+        elevation: 8,
+        shape: const CircularNotchedRectangle(),
         notchMargin: 8,
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         child: Row(
-          mainAxisSize: .min,
-          mainAxisAlignment: .spaceBetween,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             _buildTabItem(
+              context: context,
               unselectedIcon: Icons.dashboard_outlined,
               selectedIcon: Icons.dashboard_rounded,
               label: 'Home',
@@ -94,14 +98,16 @@ class _AppState extends State<App> {
               onPressed: _onTap,
             ),
             _buildTabItem(
+              context: context,
               unselectedIcon: Icons.receipt_long_outlined,
               selectedIcon: Icons.receipt_long_rounded,
               label: 'Transactions',
               index: 1,
               onPressed: _onTap,
             ),
-            // const SizedBox(width: 40),
+            const SizedBox(width: 44), // Space for the center docked FAB
             _buildTabItem(
+              context: context,
               unselectedIcon: Icons.bar_chart_outlined,
               selectedIcon: Icons.bar_chart_rounded,
               label: 'Reports',
@@ -109,6 +115,7 @@ class _AppState extends State<App> {
               onPressed: _onTap,
             ),
             _buildTabItem(
+              context: context,
               unselectedIcon: Icons.person_outlined,
               selectedIcon: Icons.person_rounded,
               label: 'Profile',
@@ -122,6 +129,7 @@ class _AppState extends State<App> {
   }
 
   Widget _buildTabItem({
+    required BuildContext context,
     required IconData unselectedIcon,
     required IconData selectedIcon,
     required String label,
@@ -129,24 +137,33 @@ class _AppState extends State<App> {
     required ValueChanged<int> onPressed,
   }) {
     final isSelected = widget.navigationShell.currentIndex == index;
-    Color color = isSelected ? AppColors.primary : AppColors.textMuted;
-    IconData icon = isSelected ? selectedIcon : unselectedIcon;
+    final selectedColor = context.isDark
+        ? const Color(0xFF34D399)
+        : AppColors.primary;
+    final color = isSelected ? selectedColor : context.textSecondary;
+    final icon = isSelected ? selectedIcon : unselectedIcon;
+
     return Expanded(
-      child: SizedBox(
-        child: InkResponse(
-          radius: 30,
-          onTap: () => onPressed(index),
-          child: Column(
-            mainAxisSize: .min,
-            mainAxisAlignment: .center,
-            children: [
-              Icon(icon, size: 24, color: color),
-              Text(
-                label,
-                style: TextStyle(color: color, fontWeight: .bold),
+      child: InkResponse(
+        radius: 30,
+        onTap: () => onPressed(index),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, size: 22, color: color),
+            const SizedBox(height: 2),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 11,
+                color: color,
+                fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

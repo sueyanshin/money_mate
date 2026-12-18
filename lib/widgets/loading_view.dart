@@ -3,7 +3,7 @@ import 'package:shimmer/shimmer.dart';
 
 class LoadingView extends StatelessWidget {
   final int itemCount;
-  const new({super.key, this.itemCount = 6});
+  const new({super.key, this.itemCount = 10});
 
   @override
   Widget build(BuildContext context) {

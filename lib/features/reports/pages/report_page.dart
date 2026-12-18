@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:money_mate/core/extensions/theme_extension.dart';
 import 'package:money_mate/core/theme/app_colors.dart';
 import 'package:money_mate/features/reports/cubit/report_cubit.dart';
 import 'package:money_mate/features/reports/cubit/report_state.dart';
@@ -60,7 +61,7 @@ class _ReportView extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 20,
                             fontWeight: .bold,
-                            color: AppColors.textPrimary,
+                            color: context.textPrimary,
                           ),
                         ),
                         Text(
@@ -82,7 +83,7 @@ class _ReportView extends StatelessWidget {
                     child: Container(
                       padding: .all(14),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: context.cardBg,
                         borderRadius: .circular(20),
                         boxShadow: [
                           BoxShadow(
@@ -120,7 +121,7 @@ class _ReportView extends StatelessWidget {
                                     style: TextStyle(
                                       fontSize: 15,
                                       fontWeight: .bold,
-                                      color: AppColors.textPrimary,
+                                      color: context.textPrimary,
                                     ),
                                   ),
                                 ],
@@ -137,7 +138,7 @@ class _ReportView extends StatelessWidget {
                           Container(
                             padding: .all(4),
                             decoration: BoxDecoration(
-                              color: AppColors.infoBg.withValues(alpha: 0.6),
+                              color: context.subtleSurface,
                               borderRadius: .circular(25),
                             ),
                             child: Row(
@@ -184,27 +185,27 @@ class _ReportView extends StatelessWidget {
                           amount: currencyFormat.format(state.totalIncome),
                           amountColor: AppColors.primary,
                           badgeIcon: Icons.south,
-                          badgeBg: AppColors.successBg,
-                          badgeColor: AppColors.primary,
+                          badgeBg: context.incomeBg,
+                          badgeColor: context.incomeAccent,
                           subtitleBadge: state.incomeComparisonLabel,
                         ),
                         _ReportMetricCard(
                           title: 'TOTAL EXPENSE',
                           amount: currencyFormat.format(state.totalExpense),
-                          amountColor: AppColors.expense,
+                          amountColor: context.expenseAccent,
                           badgeIcon: Icons.north,
-                          badgeBg: AppColors.expenseBg,
-                          badgeColor: AppColors.expense,
+                          badgeBg: context.expenseBg,
+                          badgeColor: context.expenseAccent,
                           subtitleBadge: state.expenseComparisonLabel,
                         ),
 
                         _ReportMetricCard(
                           title: 'NET SAVINGS',
                           amount: currencyFormat.format(state.netSaving),
-                          amountColor: AppColors.textPrimary,
+                          amountColor: context.textPrimary,
                           badgeIcon: Icons.savings_outlined,
-                          badgeBg: AppColors.infoBg,
-                          badgeColor: AppColors.textPrimary,
+                          badgeBg: context.subtleSurface,
+                          badgeColor: context.textPrimary,
                           subtitleBadge: state.totalIncome > 0
                               ? '${state.savingsRate.toStringAsFixed(0)}% saved'
                               : 'No income recorded',
@@ -225,9 +226,9 @@ class _ReportView extends StatelessWidget {
                       padding: .all(16),
 
                       decoration: BoxDecoration(
-                        color: AppColors.successAccentBg.withValues(
-                          alpha: 0.65,
-                        ),
+                        color: context.isDark
+                            ? const Color(0xFF064E3B).withValues(alpha: 0.4)
+                            : const Color(0xFFD1FAE5).withValues(alpha: 0.65),
                         borderRadius: .circular(18),
                       ),
                       child: Row(
@@ -250,12 +251,14 @@ class _ReportView extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: .start,
                               children: [
-                                const Text(
+                                Text(
                                   'HEALTH INSIGHT •',
                                   style: TextStyle(
                                     fontSize: 13,
                                     fontWeight: .bold,
-                                    color: AppColors.deepSuccess,
+                                    color: context.isDark
+                                        ? const Color(0xFFA7F3D0)
+                                        : const Color(0xFF064E3B),
                                   ),
                                 ),
                                 const SizedBox(height: 4),
@@ -264,7 +267,9 @@ class _ReportView extends StatelessWidget {
                                   style: TextStyle(
                                     fontSize: 13,
                                     height: 1.4,
-                                    color: AppColors.deepSuccess,
+                                    color: context.isDark
+                                        ? const Color(0xFFA7F3D0)
+                                        : const Color(0xFF064E3B),
                                   ),
                                 ),
                               ],
@@ -286,7 +291,7 @@ class _ReportView extends StatelessWidget {
                       child: Container(
                         padding: .all(18),
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: context.cardBg,
                           borderRadius: .circular(20),
                         ),
                         child: Column(
@@ -304,7 +309,7 @@ class _ReportView extends StatelessWidget {
                                         style: TextStyle(
                                           fontWeight: .bold,
                                           fontSize: 16,
-                                          color: AppColors.textPrimary,
+                                          color: context.textPrimary,
                                         ),
                                       ),
                                       const SizedBox(height: 2),
@@ -313,7 +318,7 @@ class _ReportView extends StatelessWidget {
                                         style: TextStyle(
                                           fontWeight: .bold,
                                           fontSize: 12,
-                                          color: AppColors.textMuted,
+                                          color: context.textSecondary,
                                         ),
                                       ),
                                     ],
@@ -326,7 +331,7 @@ class _ReportView extends StatelessWidget {
                                     vertical: 5,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: AppColors.infoBg,
+                                    color: context.subtleSurface,
                                     borderRadius: .circular(12),
                                   ),
                                   child: Text(
@@ -334,7 +339,7 @@ class _ReportView extends StatelessWidget {
                                     style: TextStyle(
                                       fontSize: 11,
                                       fontWeight: .bold,
-                                      color: AppColors.textMuted,
+                                      color: context.textSecondary,
                                     ),
                                   ),
                                 ),
@@ -363,7 +368,7 @@ class _ReportView extends StatelessWidget {
                     child: Container(
                       padding: .all(18),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: context.cardBg,
                         borderRadius: .circular(20),
                       ),
                       child: Column(
@@ -376,14 +381,14 @@ class _ReportView extends StatelessWidget {
                                 style: TextStyle(
                                   fontSize: 16,
                                   fontWeight: .bold,
-                                  color: AppColors.textPrimary,
+                                  color: context.textPrimary,
                                 ),
                               ),
                               Text(
                                 'Ranked by volume',
                                 style: TextStyle(
                                   fontSize: 12,
-                                  color: AppColors.textMuted,
+                                  color: context.textSecondary,
                                 ),
                               ),
                             ],
@@ -394,7 +399,7 @@ class _ReportView extends StatelessWidget {
                               padding: .symmetric(vertical: 20),
                               child: Text(
                                 'No expenses recorded for this period',
-                                style: TextStyle(color: AppColors.textMuted),
+                                style: TextStyle(color: context.textSecondary),
                               ),
                             )
                           else
@@ -455,16 +460,16 @@ class _ReportView extends StatelessWidget {
                                                       fontSize: 14,
                                                       fontWeight: .w600,
                                                       color:
-                                                          AppColors.textPrimary,
+                                                          context.textPrimary,
                                                     ),
                                                   ),
                                                   Text(
                                                     '${currencyFormat.format(item.totalAmount)} ks',
-                                                    style: const TextStyle(
+                                                    style: TextStyle(
                                                       fontSize: 14,
                                                       fontWeight: .bold,
                                                       color:
-                                                          AppColors.textPrimary,
+                                                          context.textPrimary,
                                                     ),
                                                   ),
                                                 ],
@@ -480,7 +485,7 @@ class _ReportView extends StatelessWidget {
                                                     style: TextStyle(
                                                       fontSize: 11,
                                                       color:
-                                                          AppColors.textMuted,
+                                                          context.textSecondary,
                                                     ),
                                                   ),
                                                   Text(
@@ -501,7 +506,7 @@ class _ReportView extends StatelessWidget {
                                                       .clamp(0.0, 1.0),
                                                   minHeight: 5,
                                                   backgroundColor:
-                                                      Colors.grey.shade200,
+                                                      context.borderColor,
                                                   valueColor:
                                                       AlwaysStoppedAnimation(
                                                         item.color,
@@ -572,7 +577,7 @@ class _ReportMetricCard extends StatelessWidget {
     return Container(
       padding: .all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.cardBg,
         borderRadius: .circular(18),
       ),
       child: Row(
@@ -587,7 +592,7 @@ class _ReportMetricCard extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: .bold,
-                  color: AppColors.textMuted,
+                  color: context.textPrimary,
                   letterSpacing: 0.4,
                 ),
               ),
@@ -613,8 +618,8 @@ class _ReportMetricCard extends StatelessWidget {
                 padding: .symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
                   color: highlightBadge
-                      ? AppColors.successAccentBg
-                      : AppColors.surfaceContainerLow,
+                      ? context.incomeBg
+                      : context.subtleSurface,
                   borderRadius: .circular(8),
                 ),
                 child: Text(
@@ -623,8 +628,8 @@ class _ReportMetricCard extends StatelessWidget {
                     fontSize: 11,
                     fontWeight: .w600,
                     color: highlightBadge
-                        ? AppColors.deepSuccess
-                        : AppColors.textMuted,
+                        ? context.incomeAccent
+                        : context.textSecondary,
                   ),
                 ),
               ),

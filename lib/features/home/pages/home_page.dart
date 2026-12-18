@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:money_mate/core/extensions/theme_extension.dart';
 import 'package:money_mate/core/theme/app_colors.dart';
 import 'package:money_mate/features/profile/cubit/profile_cubit.dart';
 import 'package:money_mate/features/transactions/widgets/transaction_detail_sheet.dart';
@@ -72,7 +73,7 @@ class HomePage extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 17,
                             fontWeight: .bold,
-                            color: AppColors.textPrimary,
+                            color: context.textPrimary,
                           ),
                         ),
                         const SizedBox(height: 2),
@@ -89,11 +90,20 @@ class HomePage extends StatelessWidget {
                     child: Container(
                       padding: .all(20),
                       decoration: BoxDecoration(
+                        color: context.isDark
+                            ? const Color(0xFF34D399)
+                            : AppColors.primary,
                         gradient: LinearGradient(
-                          colors: [
-                            AppColors.primary,
-                            AppColors.primary.withValues(alpha: 0.85),
-                          ],
+                          colors: context.isDark
+                              ? [
+                                  const Color(0xFF059669),
+                                  const Color(0xFF065F46),
+                                ]
+                              : [
+                                  AppColors.primary,
+                                  AppColors.primary.withValues(alpha: 0.85),
+                                ],
+
                           begin: .topLeft,
                           end: .bottomRight,
                         ),
@@ -107,7 +117,7 @@ class HomePage extends StatelessWidget {
                         ],
                       ),
                       child: Column(
-                        mainAxisAlignment: .start,
+                        crossAxisAlignment: .center,
                         children: [
                           Row(
                             mainAxisAlignment: .spaceBetween,
@@ -172,8 +182,8 @@ class HomePage extends StatelessWidget {
                                     amount:
                                         '${currencyFormat.format(loaded.currentMonthIncome)} ks',
                                     icon: Icons.arrow_downward_outlined,
-                                    iconBgColor: Colors.white,
-                                    iconColor: AppColors.primary,
+                                    iconBgColor: const Color(0xFFECFDF5),
+                                    iconColor: const Color(0xFF059669),
                                   ),
                                 ),
                                 Container(
@@ -188,8 +198,8 @@ class HomePage extends StatelessWidget {
                                     amount:
                                         "${currencyFormat.format(loaded.currentMonthExpense)} ks",
                                     icon: Icons.arrow_upward_outlined,
-                                    iconBgColor: Colors.white,
-                                    iconColor: AppColors.expense,
+                                    iconBgColor: const Color(0xFFFEF2F2),
+                                    iconColor: const Color(0xFFDC2626),
                                   ),
                                 ),
                               ],
@@ -213,7 +223,7 @@ class HomePage extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 17,
                             fontWeight: .bold,
-                            color: AppColors.textPrimary,
+                            color: context.textPrimary,
                           ),
                         ),
                         TextButton(
@@ -223,7 +233,7 @@ class HomePage extends StatelessWidget {
                             style: TextStyle(
                               fontWeight: .w600,
                               fontSize: 13,
-                              color: AppColors.primary,
+                              color: context.textSecondary,
                             ),
                           ),
                         ),
@@ -247,8 +257,11 @@ class HomePage extends StatelessWidget {
                     sliver: SliverToBoxAdapter(
                       child: Container(
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: context.cardBg,
                           borderRadius: .circular(18),
+                          border: context.isDark
+                              ? Border.all(color: context.borderColor)
+                              : null,
                           boxShadow: [
                             BoxShadow(
                               color: Colors.black.withValues(alpha: 0.02),
@@ -258,13 +271,14 @@ class HomePage extends StatelessWidget {
                           ],
                         ),
                         child: ListView.separated(
+                          padding: .zero,
                           shrinkWrap: true,
                           physics: NeverScrollableScrollPhysics(),
                           separatorBuilder: (_, _) => Divider(
                             height: 1,
                             indent: 68,
                             endIndent: 16,
-                            color: Colors.grey.shade100,
+                            color: context.borderColor,
                           ),
                           itemCount: recent.length,
                           itemBuilder: (context, index) {
@@ -312,7 +326,7 @@ class _HeroStatItem extends StatelessWidget {
         Container(
           padding: const .all(7),
           decoration: BoxDecoration(color: iconBgColor, shape: .circle),
-          child: Icon(icon, color: iconColor),
+          child: Icon(icon, color: iconColor, size: 16),
         ),
         const SizedBox(width: 8),
         Expanded(
@@ -323,7 +337,10 @@ class _HeroStatItem extends StatelessWidget {
                 label,
                 maxLines: 2,
                 overflow: .ellipsis,
-                style: TextStyle(color: Colors.white.withValues(alpha: 0.85)),
+                style: TextStyle(
+                  color: Colors.white.withValues(alpha: 0.85),
+                  fontSize: 11,
+                ),
               ),
               const SizedBox(height: 2),
               Text(

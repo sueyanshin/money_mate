@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:money_mate/core/extensions/snackbar_extension.dart';
-import 'package:money_mate/core/theme/app_colors.dart';
+import 'package:money_mate/core/extensions/theme_extension.dart';
 import 'package:money_mate/features/category/cubit/category_cubit.dart';
 import 'package:money_mate/features/category/cubit/category_state.dart';
 import 'package:money_mate/features/category/pages/add_category_bottom_sheet.dart';
@@ -49,10 +49,11 @@ class _ManageCategoriesViewState extends State<_ManageCategoriesView> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text('Cancel'),
+            style: TextButton.styleFrom(foregroundColor: context.textSecondary),
+            child: const Text('Cancel'),
           ),
           PrimaryButton(
-            backgroundColor: AppColors.expense,
+            backgroundColor: context.expenseAccent,
             onPressed: () => Navigator.of(dialogContext).pop(true),
             label: 'Delete',
           ),
@@ -116,7 +117,7 @@ class _ManageCategoriesViewState extends State<_ManageCategoriesView> {
                 Container(
                   padding: .all(4),
                   decoration: BoxDecoration(
-                    color: AppColors.infoBg.withValues(alpha: 0.7),
+                    color: context.subtleSurface,
                     borderRadius: .circular(25),
                   ),
                   child: Row(
@@ -160,7 +161,7 @@ class _ManageCategoriesViewState extends State<_ManageCategoriesView> {
                             style: TextStyle(
                               fontSize: 15,
                               fontWeight: .bold,
-                              color: AppColors.textPrimary,
+                              color: context.textPrimary,
                             ),
                           ),
                           Text(
@@ -168,7 +169,7 @@ class _ManageCategoriesViewState extends State<_ManageCategoriesView> {
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: .bold,
-                              color: AppColors.textMuted,
+                              color: context.textSecondary,
                             ),
                           ),
                         ],
@@ -185,7 +186,7 @@ class _ManageCategoriesViewState extends State<_ManageCategoriesView> {
                       else
                         Container(
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: context.cardBg,
                             borderRadius: .circular(18),
                           ),
                           child: ListView.separated(
@@ -197,7 +198,7 @@ class _ManageCategoriesViewState extends State<_ManageCategoriesView> {
                               height: 1,
                               indent: 66,
                               endIndent: 16,
-                              color: Colors.grey.shade200,
+                              color: context.borderColor,
                             ),
                             itemBuilder: (context, index) {
                               final cat = customCategories[index];
@@ -218,20 +219,20 @@ class _ManageCategoriesViewState extends State<_ManageCategoriesView> {
                       Row(
                         mainAxisAlignment: .spaceBetween,
                         children: [
-                          const Text(
+                          Text(
                             'Default Categories',
                             style: TextStyle(
                               fontSize: 15,
                               fontWeight: .bold,
-                              color: AppColors.textPrimary,
+                              color: context.textPrimary,
                             ),
                           ),
-                          const Text(
+                          Text(
                             'Built-in',
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: .bold,
-                              color: AppColors.textMuted,
+                              color: context.textSecondary,
                             ),
                           ),
                         ],
@@ -240,7 +241,7 @@ class _ManageCategoriesViewState extends State<_ManageCategoriesView> {
 
                       Container(
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: context.cardBg,
                           borderRadius: .circular(18),
                         ),
                         child: ListView.separated(
@@ -252,7 +253,7 @@ class _ManageCategoriesViewState extends State<_ManageCategoriesView> {
                             height: 1,
                             indent: 66,
                             endIndent: 16,
-                            color: Colors.grey.shade100,
+                            color: context.borderColor,
                           ),
                           itemBuilder: (context, index) {
                             final cat = defaultCategories[index];
@@ -301,7 +302,7 @@ class _CategoryManageTile extends StatelessWidget {
               style: TextStyle(
                 fontSize: 15,
                 fontWeight: .w600,
-                color: AppColors.textPrimary,
+                color: context.textPrimary,
               ),
             ),
           ),
@@ -309,20 +310,24 @@ class _CategoryManageTile extends StatelessWidget {
             Container(
               padding: .symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(
-                color: Color(0xFFF1F5F9),
+                color: context.subtleSurface,
                 borderRadius: .circular(10),
               ),
               child: Row(
                 mainAxisSize: .min,
                 children: [
-                  Icon(Icons.lock_outline, size: 12, color: Color(0xFF64748B)),
+                  Icon(
+                    Icons.lock_outline,
+                    size: 12,
+                    color: context.textSecondary,
+                  ),
                   const SizedBox(width: 4),
                   Text(
                     'Default',
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: .w600,
-                      color: Color(0xFF64748B),
+                      color: context.textSecondary,
                     ),
                   ),
                 ],
@@ -338,7 +343,7 @@ class _CategoryManageTile extends StatelessWidget {
                   icon: Icon(
                     Icons.edit_outlined,
                     size: 20,
-                    color: AppColors.primary,
+                    color: context.textPrimary,
                   ),
                 ),
                 IconButton(
@@ -347,7 +352,7 @@ class _CategoryManageTile extends StatelessWidget {
                   icon: Icon(
                     Icons.delete_outlined,
                     size: 20,
-                    color: AppColors.expense,
+                    color: context.expenseAccent,
                   ),
                 ),
               ],

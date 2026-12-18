@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:money_mate/core/extensions/theme_extension.dart';
 import 'package:money_mate/core/theme/app_colors.dart';
 import 'package:money_mate/models/category_model.dart';
 import 'package:money_mate/models/transaction_model.dart';
@@ -60,7 +61,7 @@ class TransactionRow extends StatelessWidget {
                     overflow: .ellipsis,
                     style: TextStyle(
                       fontWeight: .w600,
-                      color: Color(0xFF0F172A),
+                      color: context.textPrimary,
                     ),
                   ),
                   const SizedBox(height: 5),
@@ -118,7 +119,9 @@ class TransactionRow extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: .bold,
-                    color: isExpense ? AppColors.expense : AppColors.success,
+                    color: isExpense
+                        ? context.expenseAccent
+                        : context.incomeAccent,
                   ),
                 ),
 

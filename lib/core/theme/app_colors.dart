@@ -62,6 +62,14 @@ class AppColors {
   static const Color kbzPayBlue = Color(0xFF0052CC);
   static const Color cbBankAmber = Color(0xFFD97706);
   static const Color cashVaultGreen = Color(0xFF10B981);
+
+  // Dark Mode Surfaces & Text
+  static const Color darkBackground = Color(0xFF0B1120);
+  static const Color darkCard = Color(0xFF151F32);
+  static const Color darkSurfaceVariant = Color(0xFF1E293B);
+  static const Color darkBorder = Color(0xFF273549);
+  static const Color darkTextPrimary = Color(0xFFF1F5F9);
+  static const Color darkTextSecondary = Color(0xFF94A3B8);
 }
 
 /// Custom Theme Extension for MoneyMate Specific Category & Badge Styling

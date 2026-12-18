@@ -21,13 +21,14 @@ class PrimaryButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return ElevatedButton.icon(
       onPressed: onPressed,
-      label: Text(label, style: TextStyle(fontWeight: .bold)),
+      label: Text(label),
       icon: icon != null ? Icon(icon) : null,
       style: ElevatedButton.styleFrom(
         backgroundColor: backgroundColor ?? AppColors.primary,
         foregroundColor: foregroundColor ?? AppColors.onPrimary,
+        textStyle: const TextStyle(fontWeight: FontWeight.bold),
         elevation: 0,
-        shape: RoundedRectangleBorder(borderRadius: .circular(50)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(50)),
       ),
     );
   }

@@ -2,10 +2,12 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:money_mate/core/router/app_router.dart';
 import 'package:money_mate/core/theme/app_theme.dart';
+import 'package:money_mate/core/theme/theme_cubit.dart';
 import 'package:money_mate/features/auth/cubit/login_cubit.dart';
 import 'package:money_mate/features/auth/cubit/signup_cubit.dart';
 import 'package:money_mate/features/category/cubit/category_cubit.dart';
@@ -15,11 +17,17 @@ import 'package:money_mate/features/transactions/cubit/transactions_cubit.dart';
 import 'package:money_mate/firebase_options.dart';
 import 'package:money_mate/services/auth_service.dart';
 import 'package:money_mate/services/category_service.dart';
+import 'package:money_mate/services/demo_service.dart';
 import 'package:money_mate/services/transaction_service.dart';
 import 'package:money_mate/services/user_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 final sl = GetIt.instance;
-void setupLocator() {
+Future<void> setupLocator() async {
+  // Local storage
+  final sharedPreferences = await SharedPreferences.getInstance();
+  sl.registerLazySingleton<SharedPreferences>(() => sharedPreferences);
+
   // Firebase
   sl.registerLazySingleton<FirebaseAuth>(() => FirebaseAuth.instance);
   sl.registerLazySingleton<FirebaseFirestore>(() => FirebaseFirestore.instance);
@@ -44,7 +52,11 @@ void setupLocator() {
       auth: sl<FirebaseAuth>(),
     ),
   );
+  sl.registerLazySingleton<DemoDataService>(() => DemoDataService());
   // Cubit
+  sl.registerLazySingleton<ThemeCubit>(
+    () => ThemeCubit(sl<SharedPreferences>()),
+  );
   sl.registerFactory<SignUpCubit>(
     () => SignUpCubit(
       authService: sl<AuthService>(),
@@ -78,9 +90,15 @@ void setupLocator() {
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-
+  SystemChrome.setSystemUIOverlayStyle(
+    const SystemUiOverlayStyle(
+      systemNavigationBarColor: Colors.white,
+      systemNavigationBarIconBrightness: Brightness.dark,
+      systemNavigationBarDividerColor: Colors.transparent,
+    ),
+  );
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  setupLocator();
+  await setupLocator();
   runApp(const Main());
 }
 
@@ -91,15 +109,22 @@ class Main extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
+        BlocProvider(create: (_) => sl<ThemeCubit>()),
         BlocProvider(lazy: false, create: (context) => sl<TransactionsCubit>()),
 
         BlocProvider(lazy: false, create: (_) => sl<ProfileCubit>()),
       ],
-      child: MaterialApp.router(
-        routerConfig: AppRouter.router,
-        title: 'Money Mate',
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.lightTheme,
+      child: BlocBuilder<ThemeCubit, ThemeMode>(
+        builder: (context, themeMode) {
+          return MaterialApp.router(
+            routerConfig: AppRouter.router,
+            title: 'Money Mate',
+            debugShowCheckedModeBanner: false,
+            theme: AppTheme.lightTheme,
+            darkTheme: AppTheme.darkTheme,
+            themeMode: themeMode,
+          );
+        },
       ),
     );
   }

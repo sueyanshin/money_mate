@@ -1,7 +1,7 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:money_mate/core/theme/app_colors.dart';
+import 'package:money_mate/core/extensions/theme_extension.dart';
 import 'package:money_mate/features/reports/cubit/report_state.dart';
 
 class ExpenseDonutChart extends StatelessWidget {
@@ -68,10 +68,10 @@ class ExpenseDonutChart extends StatelessWidget {
                         radius: isSelected ? 38 : 32,
                         showTitle: showInlineTitle,
                         title: '${item.percentage.toStringAsFixed(0)}%',
-                        titleStyle: const TextStyle(
+                        titleStyle: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
-                          color: Colors.white,
+                          color: context.textPrimary,
                         ),
                         // Floating pill label shown on the selected slice
                         badgeWidget: isSelected
@@ -110,7 +110,7 @@ class ExpenseDonutChart extends StatelessWidget {
                       fontSize: 10,
                       fontWeight: FontWeight.bold,
                       letterSpacing: 0.6,
-                      color: AppColors.textMuted,
+                      color: context.textSecondary,
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -122,10 +122,10 @@ class ExpenseDonutChart extends StatelessWidget {
                             ? selectedItem.totalAmount
                             : totalSpent,
                       ),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF0F172A),
+                        color: context.textPrimary,
                       ),
                     ),
                   ),
@@ -139,7 +139,7 @@ class ExpenseDonutChart extends StatelessWidget {
                       fontWeight: FontWeight.bold,
                       color: selectedItem != null
                           ? selectedItem.color
-                          : const Color(0xFFDC2626),
+                          : context.textPrimary,
                     ),
                   ),
                 ],
@@ -162,7 +162,7 @@ class _SelectedSliceBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: const Color(0xFF0F172A),
+        color: context.cardBg,
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
@@ -186,10 +186,10 @@ class _SelectedSliceBadge extends StatelessWidget {
           const SizedBox(width: 5),
           Text(
             '${item.categoryName} (${item.percentage.toStringAsFixed(0)}%)',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.bold,
-              color: Colors.white,
+              color: context.textPrimary,
             ),
           ),
         ],
