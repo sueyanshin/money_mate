@@ -83,146 +83,152 @@ class TransactionDetailSheet extends StatelessWidget {
         : context.incomeAccent;
 
     final formattedAmount = NumberFormat('#,##0.##').format(transaction.amount);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 40),
-      child: Column(
-        mainAxisSize: .min,
-        children: [
-          // Drag Handle
-          Container(
-            width: 40,
-            height: 4,
-            margin: const .only(bottom: 20),
-            decoration: BoxDecoration(
-              color: context.textSecondary.withValues(alpha: 0.3),
-              borderRadius: .circular(10),
-            ),
-          ),
-
-          // category  icon
-          Container(
-            width: 60,
-            height: 60,
-            decoration: BoxDecoration(
-              color: badgeColor.withValues(alpha: 0.15),
-              shape: .circle,
-            ),
-            child: Icon(
-              IconData(
-                // ignore: non_const_argument_for_const_parameter
-                transaction.categoryIconCode,
-                fontFamily: 'MaterialIcons',
+    return SingleChildScrollView(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 40),
+        child: Column(
+          mainAxisSize: .min,
+          children: [
+            // Drag Handle
+            Container(
+              width: 40,
+              height: 4,
+              margin: const .only(bottom: 20),
+              decoration: BoxDecoration(
+                color: context.textSecondary.withValues(alpha: 0.3),
+                borderRadius: .circular(10),
               ),
-              color: badgeColor,
-              size: 30,
             ),
-          ),
-          const SizedBox(height: 12),
 
-          // Title
-          Text(
-            transaction.title,
-            textAlign: .center,
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: .bold,
-              color: context.textPrimary,
+            // category  icon
+            Container(
+              width: 60,
+              height: 60,
+              decoration: BoxDecoration(
+                color: badgeColor.withValues(alpha: 0.15),
+                shape: .circle,
+              ),
+              child: Icon(
+                IconData(
+                  // ignore: non_const_argument_for_const_parameter
+                  transaction.categoryIconCode,
+                  fontFamily: 'MaterialIcons',
+                ),
+                color: badgeColor,
+                size: 30,
+              ),
             ),
-          ),
-          const SizedBox(height: 6),
+            const SizedBox(height: 12),
 
-          // Type
-          Container(
-            padding: .symmetric(horizontal: 10, vertical: 4),
-
-            decoration: BoxDecoration(
-              color: isExpense ? context.expenseBg : context.incomeBg,
-              borderRadius: .circular(20),
-            ),
-            child: Text(
-              isExpense ? "Expense" : "Income",
-
+            // Title
+            Text(
+              transaction.title,
+              textAlign: .center,
               style: TextStyle(
-                fontSize: 12,
+                fontSize: 20,
+                fontWeight: .bold,
+                color: context.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 6),
+
+            // Type
+            Container(
+              padding: .symmetric(horizontal: 10, vertical: 4),
+
+              decoration: BoxDecoration(
+                color: isExpense ? context.expenseBg : context.incomeBg,
+                borderRadius: .circular(20),
+              ),
+              child: Text(
+                isExpense ? "Expense" : "Income",
+
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: .bold,
+                  color: amountColor,
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 16),
+            // Amount
+            Text(
+              '${isExpense ? '-' : '+'} $formattedAmount ks',
+              style: TextStyle(
+                fontSize: 28,
                 fontWeight: .bold,
                 color: amountColor,
               ),
             ),
-          ),
+            const SizedBox(height: 20),
+            const Divider(height: 1),
+            const SizedBox(height: 16),
 
-          const SizedBox(height: 16),
-          // Amount
-          Text(
-            '${isExpense ? '-' : '+'} $formattedAmount ks',
-            style: TextStyle(
-              fontSize: 28,
-              fontWeight: .bold,
-              color: amountColor,
+            // Detials Row
+            _DetailRow(
+              icon: Icons.category_outlined,
+              label: 'Category',
+              value: transaction.categoryName,
             ),
-          ),
-          const SizedBox(height: 20),
-          const Divider(height: 1),
-          const SizedBox(height: 16),
-
-          // Detials Row
-          _DetailRow(
-            icon: Icons.category_outlined,
-            label: 'Category',
-            value: transaction.categoryName,
-          ),
-          const SizedBox(height: 12),
-          _DetailRow(
-            icon: Icons.calendar_today_outlined,
-            label: 'Date & Time',
-            value: DateFormat('MMM d, yyyy • h:mm a')
-                .format(transaction.dateTime),
-          ),
-          if (transaction.note != null && transaction.note!.isNotEmpty) ...[
             const SizedBox(height: 12),
             _DetailRow(
-              icon: Icons.note_outlined,
-              label: "Note",
-              value: transaction.note!,
+              icon: Icons.calendar_today_outlined,
+              label: 'Date & Time',
+              value: DateFormat('MMM d, yyyy • h:mm a')
+                  .format(transaction.dateTime),
             ),
-          ],
-
-          const SizedBox(height: 28),
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: () => _onDelete(context),
-                  icon: Icon(Icons.delete_outline, size: 20),
-                  label: const Text('Delete'),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: context.expenseAccent,
-                    backgroundColor: context.expenseBg,
-                    side: BorderSide(
-                      color: context.expenseAccent.withValues(alpha: 0.3),
-                    ),
-                    padding: .symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(borderRadius: .circular(14)),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: () => _onEdit(context),
-                  icon: Icon(Icons.edit_outlined, size: 20),
-                  label: const Text('Edit'),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.onPrimary,
-                    backgroundColor: AppColors.primary,
-                    padding: .symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(borderRadius: .circular(14)),
-                  ),
-                ),
+            if (transaction.note != null && transaction.note!.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              _DetailRow(
+                icon: Icons.note_outlined,
+                label: "Note",
+                value: transaction.note!,
               ),
             ],
-          ),
-          const SizedBox(height: 12),
-        ],
+
+            const SizedBox(height: 28),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: () => _onDelete(context),
+                    icon: Icon(Icons.delete_outline, size: 20),
+                    label: const Text('Delete'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: context.expenseAccent,
+                      backgroundColor: context.expenseBg,
+                      side: BorderSide(
+                        color: context.expenseAccent.withValues(alpha: 0.3),
+                      ),
+                      padding: .symmetric(vertical: 14),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: .circular(14),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: () => _onEdit(context),
+                    icon: Icon(Icons.edit_outlined, size: 20),
+                    label: const Text('Edit'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.onPrimary,
+                      backgroundColor: AppColors.primary,
+                      padding: .symmetric(vertical: 14),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: .circular(14),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+          ],
+        ),
       ),
     );
   }

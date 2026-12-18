@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:money_mate/core/extensions/theme_extension.dart';
-import 'package:money_mate/core/theme/app_colors.dart';
 
 class EmptyView extends StatelessWidget {
   final IconData? icon;
