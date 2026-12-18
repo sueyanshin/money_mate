@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:money_mate/core/extensions/snackbar_extension.dart';
+import 'package:money_mate/core/extensions/theme_extension.dart';
 import 'package:money_mate/core/theme/app_colors.dart';
 import 'package:money_mate/features/auth/cubit/signup_cubit.dart';
 import 'package:money_mate/features/auth/cubit/signup_state.dart';
@@ -62,7 +63,10 @@ class _SignUpFormState extends State<_SignUpForm> {
       body: BlocConsumer<SignUpCubit, SignUpState>(
         listener: (context, state) {
           if (state is SignUpFailure) {
-            context.showSnackBar(state.errorMessage);
+            context.showSnackBar(
+              state.errorMessage,
+              backgroundColor: AppColors.expense,
+            );
           } else if (state is SignUpSuccess) {
             context.showSnackBar("Welcome, ${state.user.email}!");
           }
@@ -87,6 +91,7 @@ class _SignUpFormState extends State<_SignUpForm> {
                     style: theme.textTheme.bodyMedium!.copyWith(
                       fontWeight: .w400,
                       fontSize: 14,
+                      color: context.textSecondary,
                     ),
                   ),
 
@@ -158,7 +163,7 @@ class _SignUpFormState extends State<_SignUpForm> {
                                   isPasswordVisible
                                       ? Icons.visibility
                                       : Icons.visibility_off,
-                                  color: AppColors.textMuted,
+                                  color: context.textSecondary,
                                 ),
                               ),
                               validator: (value) {
@@ -190,7 +195,7 @@ class _SignUpFormState extends State<_SignUpForm> {
                                   isCPasswordVisible
                                       ? Icons.visibility
                                       : Icons.visibility_off,
-                                  color: AppColors.textMuted,
+                                  color: context.textSecondary,
                                 ),
                               ),
                               validator: (value) {
@@ -235,7 +240,8 @@ class _SignUpFormState extends State<_SignUpForm> {
                           'Login',
                           style: TextStyle(
                             decoration: .underline,
-                            color: AppColors.primary,
+                            color: context.incomeAccent,
+                            fontWeight: .bold,
                           ),
                         ),
                       ),

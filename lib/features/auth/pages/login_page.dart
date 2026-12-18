@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:money_mate/core/extensions/snackbar_extension.dart';
+import 'package:money_mate/core/extensions/theme_extension.dart';
 import 'package:money_mate/core/theme/app_colors.dart';
 import 'package:money_mate/features/auth/cubit/login_cubit.dart';
 import 'package:money_mate/features/auth/cubit/login_state.dart';
@@ -55,7 +56,10 @@ class __LoginViewState extends State<_LoginView> {
       body: BlocConsumer<LoginCubit, LoginState>(
         listener: (context, state) {
           if (state is LoginFailure) {
-            context.showSnackBar(state.errorMessage);
+            context.showSnackBar(
+              state.errorMessage,
+              backgroundColor: AppColors.expense,
+            );
           }
         },
         builder: (context, state) {
@@ -86,6 +90,7 @@ class __LoginViewState extends State<_LoginView> {
                     style: theme.textTheme.bodyMedium!.copyWith(
                       fontWeight: .w400,
                       fontSize: 14,
+                      color: context.textSecondary,
                     ),
                     textAlign: .center,
                   ),
@@ -140,7 +145,7 @@ class __LoginViewState extends State<_LoginView> {
                                   !isPasswordVisible
                                       ? Icons.visibility_off
                                       : Icons.visibility,
-                                  color: AppColors.textMuted,
+                                  color: context.textSecondary,
                                 ),
                               ),
                               validator: (value) {
@@ -183,7 +188,8 @@ class __LoginViewState extends State<_LoginView> {
                           'Sign Up Free',
                           style: TextStyle(
                             decoration: .underline,
-                            color: AppColors.primary,
+                            color: context.incomeAccent,
+                            fontWeight: .bold,
                           ),
                         ),
                       ),

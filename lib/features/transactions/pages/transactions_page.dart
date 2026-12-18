@@ -58,7 +58,7 @@ class TransactionsPage extends StatelessWidget {
                         Text(
                           'Transactions',
                           style: TextStyle(
-                            fontSize: 24,
+                            fontSize: 20,
                             fontWeight: .bold,
                             color: context.textPrimary,
                           ),

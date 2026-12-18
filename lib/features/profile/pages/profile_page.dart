@@ -120,6 +120,16 @@ class ProfilePage extends StatelessWidget {
     final firebaseUser = sl<AuthService>().currentUser;
 
     return Scaffold(
+      appBar: AppBar(
+        title: Text(
+          'Profile',
+          style: TextStyle(
+            fontSize: 20,
+            fontWeight: .bold,
+            color: context.textPrimary,
+          ),
+        ),
+      ),
       body: SafeArea(
         child: BlocBuilder<ProfileCubit, ProfileState>(
           builder: (context, state) {
@@ -338,28 +348,25 @@ class ProfilePage extends StatelessWidget {
 
                               BlocBuilder<ThemeCubit, ThemeMode>(
                                 builder: (context, themeMode) {
-                                  final isDark = themeMode == ThemeMode.dark;
-                                  return _SettingsTile(
-                                    icon: isDark
-                                        ? Icons.dark_mode_outlined
-                                        : Icons.light_mode_outlined,
-                                    title: 'Dark Mode',
-                                    subtitle: isDark
-                                        ? 'Dark theme enabled'
-                                        : "Light theme enabled",
-                                    trailing: Switch.adaptive(
-                                      value: isDark,
-                                      activeTrackColor: AppColors.primary,
-                                      onChanged: (value) {
-                                        print('tapped');
-                                        context
-                                            .read<ThemeCubit>()
-                                            .toggleThemeMode(value);
-                                      },
-                                    ),
-                                    onTap: () => context
-                                        .read<ThemeCubit>()
-                                        .toggleThemeMode(!isDark),
+                                  final subtitle = switch (themeMode) {
+                                    ThemeMode.system =>
+                                      "Matches device settings",
+                                    ThemeMode.light => "Always light theme",
+                                    ThemeMode.dark => "Always dark theme",
+                                  };
+
+                                  final icon = switch (themeMode) {
+                                    ThemeMode.system =>
+                                      Icons.brightness_auto_outlined,
+                                    ThemeMode.light =>
+                                      Icons.light_mode_outlined,
+                                    ThemeMode.dark => Icons.dark_mode_outlined,
+                                  };
+
+                                  return _ThemeSwitcher(
+                                    icon: icon,
+                                    subtitle: subtitle,
+                                    themeMode: themeMode,
                                   );
                                 },
                               ),
@@ -399,12 +406,8 @@ class ProfilePage extends StatelessWidget {
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 90),
                     child: PrimaryButton(
-                      backgroundColor: context.isDark
-                          ? context.expenseBg.withValues(alpha: 0.8)
-                          : AppColors.expense.withValues(alpha: 0.8),
-                      foregroundColor: context.isDark
-                          ? context.expenseAccent
-                          : Colors.white,
+                      backgroundColor: AppColors.expense.withValues(alpha: 0.8),
+                      foregroundColor: Colors.white,
                       label: "Logout",
                       onPressed: () => _confirmSignOut(context),
                     ),
@@ -414,6 +417,91 @@ class ProfilePage extends StatelessWidget {
             );
           },
         ),
+      ),
+    );
+  }
+}
+
+class _ThemeSwitcher extends StatelessWidget {
+  const new({
+    required this.icon,
+    required this.subtitle,
+    required this.themeMode,
+  });
+
+  final IconData icon;
+  final String subtitle;
+  final ThemeMode themeMode;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: .symmetric(horizontal: 14, vertical: 14),
+      child: Column(
+        crossAxisAlignment: .start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: context.incomeBg,
+                  borderRadius: .circular(11),
+                ),
+                child: Icon(icon, size: 19, color: context.incomeAccent),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: .start,
+                  children: [
+                    Text(
+                      'Appearance',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: .w600,
+                        color: context.textPrimary,
+                      ),
+                    ),
+                    Text(
+                      subtitle,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: context.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            child: SegmentedButton<ThemeMode>(
+              showSelectedIcon: false,
+              segments: const [
+                ButtonSegment(
+                  value: ThemeMode.system,
+                  label: Text('System', style: TextStyle(fontSize: 12)),
+                ),
+                ButtonSegment(
+                  value: ThemeMode.light,
+                  label: Text('Light', style: TextStyle(fontSize: 12)),
+                ),
+                ButtonSegment(
+                  value: ThemeMode.dark,
+                  label: Text('Dark', style: TextStyle(fontSize: 12)),
+                ),
+              ],
+              selected: {themeMode},
+              onSelectionChanged: (selection) {
+                context.read<ThemeCubit>().setThemeMode(selection.first);
+              },
+            ),
+          ),
+        ],
       ),
     );
   }

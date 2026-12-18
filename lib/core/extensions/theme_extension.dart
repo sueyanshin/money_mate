@@ -6,7 +6,9 @@ extension AppThemeExtension on BuildContext {
 
   Color get cardBg => theme.cardColor;
   Color get textPrimary => theme.colorScheme.onSurface;
-  Color get textSecondary => theme.colorScheme.onSurfaceVariant;
+  // Color get textSecondary => theme.colorScheme.onSurfaceVariant;
+  Color get textSecondary =>
+      isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B);
   Color get subtleSurface =>
       isDark ? const Color(0xFF1E293B) : const Color(0xFFF1F5F9);
   // Color get borderColor =>
