@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:money_mate/core/extensions/theme_extension.dart';
 import 'package:money_mate/core/theme/app_colors.dart';
 import 'package:money_mate/models/category_model.dart';
 
@@ -34,9 +35,9 @@ class CategoryCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(20),
             color: isSelected
                 ? AppColors.primaryMintAccent.withValues(alpha: 0.15)
-                : Colors.white,
+                : context.cardBg,
             border: Border.all(
-              color: isSelected ? AppColors.primary : Colors.transparent,
+              color: isSelected ? AppColors.primary : context.borderColor,
               width: isSelected ? 1.5 : 1,
             ),
           ),
@@ -68,7 +69,7 @@ class CategoryCard extends StatelessWidget {
                     fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
                     color: isSelected
                         ? theme.colorScheme.onPrimaryContainer
-                        : Colors.black87,
+                        : context.textSecondary,
                   ),
                 ),
               ),

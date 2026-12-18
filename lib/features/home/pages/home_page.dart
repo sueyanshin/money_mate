@@ -231,7 +231,6 @@ class HomePage extends StatelessWidget {
                           child: Text(
                             "See All",
                             style: TextStyle(
-                              fontWeight: .w600,
                               fontSize: 13,
                               color: context.textSecondary,
                             ),

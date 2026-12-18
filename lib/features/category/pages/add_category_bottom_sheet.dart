@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:money_mate/core/extensions/snackbar_extension.dart';
+import 'package:money_mate/core/extensions/theme_extension.dart';
 import 'package:money_mate/features/category/cubit/category_cubit.dart';
 import 'package:money_mate/models/category_model.dart';
 import 'package:money_mate/widgets/primary_button.dart';
@@ -173,7 +174,7 @@ class _AddCategoryBottomSheetState extends State<AddCategoryBottomSheet> {
                 height: 4,
                 margin: .only(bottom: 16),
                 decoration: BoxDecoration(
-                  color: Colors.grey.shade300,
+                  color: context.textSecondary.withValues(alpha: 0.35),
                   borderRadius: .circular(10),
                 ),
               ),
@@ -265,7 +266,12 @@ class _AddCategoryBottomSheetState extends State<AddCategoryBottomSheet> {
                         color: Color(colorVal),
                         borderRadius: .circular(12),
                         border: isSelected
-                            ? Border.all(color: Colors.black12, width: 2.5)
+                            ? Border.all(
+                                color: context.isDark
+                                    ? Colors.white54
+                                    : Colors.black26,
+                                width: 2.5,
+                              )
                             : null,
                       ),
                       child: isSelected
@@ -291,6 +297,7 @@ class _AddCategoryBottomSheetState extends State<AddCategoryBottomSheet> {
             const SizedBox(height: 10),
 
             GridView.builder(
+              padding: .zero,
               shrinkWrap: true,
               physics: NeverScrollableScrollPhysics(),
               itemCount: _presetIcons.length,
@@ -315,7 +322,7 @@ class _AddCategoryBottomSheetState extends State<AddCategoryBottomSheet> {
                     decoration: BoxDecoration(
                       color: isSelected
                           ? activeColor.withValues(alpha: 0.15)
-                          : Colors.grey.shade100,
+                          : context.subtleSurface,
                       borderRadius: .circular(14),
                       border: .all(
                         color: isSelected ? activeColor : Colors.transparent,
@@ -324,7 +331,7 @@ class _AddCategoryBottomSheetState extends State<AddCategoryBottomSheet> {
                     ),
                     child: Icon(
                       icon,
-                      color: isSelected ? activeColor : Colors.black87,
+                      color: isSelected ? activeColor : context.textPrimary,
                       size: 24,
                     ),
                   ),

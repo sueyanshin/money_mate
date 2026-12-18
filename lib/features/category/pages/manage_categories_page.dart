@@ -53,7 +53,8 @@ class _ManageCategoriesViewState extends State<_ManageCategoriesView> {
             child: const Text('Cancel'),
           ),
           PrimaryButton(
-            backgroundColor: context.expenseAccent,
+            backgroundColor: context.expenseBg,
+            foregroundColor: context.expenseAccent,
             onPressed: () => Navigator.of(dialogContext).pop(true),
             label: 'Delete',
           ),
@@ -188,6 +189,7 @@ class _ManageCategoriesViewState extends State<_ManageCategoriesView> {
                           decoration: BoxDecoration(
                             color: context.cardBg,
                             borderRadius: .circular(18),
+                            border: Border.all(color: context.borderColor),
                           ),
                           child: ListView.separated(
                             padding: .zero,
@@ -243,6 +245,7 @@ class _ManageCategoriesViewState extends State<_ManageCategoriesView> {
                         decoration: BoxDecoration(
                           color: context.cardBg,
                           borderRadius: .circular(18),
+                          border: Border.all(color: context.borderColor),
                         ),
                         child: ListView.separated(
                           padding: .zero,
@@ -343,7 +346,7 @@ class _CategoryManageTile extends StatelessWidget {
                   icon: Icon(
                     Icons.edit_outlined,
                     size: 20,
-                    color: context.textPrimary,
+                    color: context.incomeAccent,
                   ),
                 ),
                 IconButton(

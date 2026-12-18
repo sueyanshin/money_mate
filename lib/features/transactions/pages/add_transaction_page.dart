@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:money_mate/core/constants/default_categories.dart';
 import 'package:money_mate/core/extensions/snackbar_extension.dart';
+import 'package:money_mate/core/extensions/theme_extension.dart';
 import 'package:money_mate/core/theme/app_colors.dart';
 import 'package:money_mate/features/category/cubit/category_cubit.dart';
 import 'package:money_mate/features/category/cubit/category_state.dart';
@@ -136,6 +137,8 @@ class __AddTransactionViewState extends State<_AddTransactionView> {
     final theme = Theme.of(context);
 
     return BlocConsumer<AddTransactionCubit, AddTransactionState>(
+      listenWhen: (prev, curr) =>
+          prev.type != curr.type || prev.status != curr.status,
       listener: (context, state) {
         // sync auto-filled title when expense/income switch
         final currentText = _titleController.text.trim();
@@ -176,7 +179,7 @@ class __AddTransactionViewState extends State<_AddTransactionView> {
                   Container(
                     padding: .all(4),
                     decoration: BoxDecoration(
-                      color: AppColors.infoBg.withValues(alpha: 0.6),
+                      color: context.subtleSurface,
                       borderRadius: .circular(25),
                     ),
                     child: Row(
@@ -262,6 +265,7 @@ class __AddTransactionViewState extends State<_AddTransactionView> {
                           : [];
 
                       return GridView.builder(
+                        padding: .zero,
                         shrinkWrap: true,
                         physics: NeverScrollableScrollPhysics(),
                         gridDelegate:

@@ -55,7 +55,7 @@ class ProfilePage extends StatelessWidget {
                 ),
                 child: const Text('Cancel'),
               ),
-              ElevatedButton(
+              TextButton(
                 onPressed: isSaving
                     ? null
                     : () async {
@@ -75,7 +75,9 @@ class ProfilePage extends StatelessWidget {
                             );
                           }
                         }
-                        controller.dispose();
+                        WidgetsBinding.instance.addPostFrameCallback(
+                          (_) => controller.dispose(),
+                        );
                       },
                 child: isSaving ? Text('Saving...') : Text('Save'),
               ),
@@ -395,10 +397,10 @@ class ProfilePage extends StatelessWidget {
                 // Logout btn
                 SliverToBoxAdapter(
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 90),
                     child: PrimaryButton(
                       backgroundColor: context.isDark
-                          ? context.expenseBg
+                          ? context.expenseBg.withValues(alpha: 0.8)
                           : AppColors.expense.withValues(alpha: 0.8),
                       foregroundColor: context.isDark
                           ? context.expenseAccent

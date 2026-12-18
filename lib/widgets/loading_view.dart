@@ -1,21 +1,29 @@
 import 'package:flutter/material.dart';
+import 'package:money_mate/core/extensions/theme_extension.dart';
 import 'package:shimmer/shimmer.dart';
 
 class LoadingView extends StatelessWidget {
   final int itemCount;
-  const new({super.key, this.itemCount = 10});
+  const LoadingView({super.key, this.itemCount = 10});
 
   @override
   Widget build(BuildContext context) {
+    final baseColor = context.isDark
+        ? const Color(0xFF1E293B)
+        : Colors.grey.shade300;
+    final highlightColor = context.isDark
+        ? const Color(0xFF334155)
+        : Colors.grey.shade100;
+
     return Shimmer.fromColors(
-      baseColor: Colors.grey.shade300,
-      highlightColor: Colors.grey.shade100,
+      baseColor: baseColor,
+      highlightColor: highlightColor,
       child: ListView.separated(
         padding: const EdgeInsets.all(16),
         physics: const NeverScrollableScrollPhysics(),
         itemCount: itemCount,
-        separatorBuilder: (_, _) => const SizedBox(height: 14),
-        itemBuilder: (_, _) => const _SkeletonRow(),
+        separatorBuilder: (_, __) => const SizedBox(height: 14),
+        itemBuilder: (_, __) => const _SkeletonRow(),
       ),
     );
   }
@@ -26,6 +34,7 @@ class _SkeletonRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Note: Shimmer masks the child's alpha channel, so keeping Colors.white here is required
     return Row(
       children: [
         Container(

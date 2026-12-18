@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:money_mate/core/extensions/snackbar_extension.dart';
+import 'package:money_mate/core/extensions/theme_extension.dart';
 import 'package:money_mate/core/theme/app_colors.dart';
 import 'package:money_mate/features/transactions/cubit/transactions_cubit.dart';
 import 'package:money_mate/models/category_model.dart';
@@ -20,7 +21,7 @@ class TransactionDetailSheet extends StatelessWidget {
       isScrollControlled: true,
       useRootNavigator: true,
       useSafeArea: true,
-      backgroundColor: Colors.white,
+      backgroundColor: context.cardBg,
       shape: const RoundedRectangleBorder(
         borderRadius: .vertical(top: .circular(24)),
       ),
@@ -43,15 +44,15 @@ class TransactionDetailSheet extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => dialogContext.pop(false),
-            style: TextButton.styleFrom(foregroundColor: AppColors.textPrimary),
+            style: TextButton.styleFrom(foregroundColor: context.textSecondary),
             child: const Text('Cancel'),
           ),
 
           TextButton(
             onPressed: () => dialogContext.pop(true),
             style: TextButton.styleFrom(
-              backgroundColor: AppColors.expense,
-              foregroundColor: AppColors.onPrimary,
+              backgroundColor: context.expenseBg,
+              foregroundColor: context.expenseAccent,
             ),
             child: const Text('Delete'),
           ),
@@ -77,7 +78,9 @@ class TransactionDetailSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final isExpense = transaction.type == TransactionType.expense;
     final badgeColor = Color(transaction.categoryColorValue);
-    final amountColor = isExpense ? AppColors.expense : AppColors.success;
+    final amountColor = isExpense
+        ? context.expenseAccent
+        : context.incomeAccent;
 
     final formattedAmount = NumberFormat('#,##0.##').format(transaction.amount);
     return Padding(
@@ -91,7 +94,7 @@ class TransactionDetailSheet extends StatelessWidget {
             height: 4,
             margin: const .only(bottom: 20),
             decoration: BoxDecoration(
-              color: Colors.grey.shade300,
+              color: context.textSecondary.withValues(alpha: 0.3),
               borderRadius: .circular(10),
             ),
           ),
@@ -123,7 +126,7 @@ class TransactionDetailSheet extends StatelessWidget {
             style: TextStyle(
               fontSize: 20,
               fontWeight: .bold,
-              color: Color(0xFF0F172A),
+              color: context.textPrimary,
             ),
           ),
           const SizedBox(height: 6),
@@ -133,7 +136,7 @@ class TransactionDetailSheet extends StatelessWidget {
             padding: .symmetric(horizontal: 10, vertical: 4),
 
             decoration: BoxDecoration(
-              color: isExpense ? Color(0xFFFEF2F2) : const Color(0xFFECFDF5),
+              color: isExpense ? context.expenseBg : context.incomeBg,
               borderRadius: .circular(20),
             ),
             child: Text(
@@ -192,9 +195,11 @@ class TransactionDetailSheet extends StatelessWidget {
                   icon: Icon(Icons.delete_outline, size: 20),
                   label: const Text('Delete'),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: Color(0xFFDC2626),
-                    backgroundColor: const Color(0xFFFEF2F2),
-                    side: const BorderSide(color: Color(0xFFFECACA)),
+                    foregroundColor: context.expenseAccent,
+                    backgroundColor: context.expenseBg,
+                    side: BorderSide(
+                      color: context.expenseAccent.withValues(alpha: 0.3),
+                    ),
                     padding: .symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(borderRadius: .circular(14)),
                   ),
@@ -234,24 +239,24 @@ class _DetailRow extends StatelessWidget {
     return Row(
       mainAxisAlignment: .start,
       children: [
-        Icon(icon, size: 18, color: AppColors.textMuted),
+        Icon(icon, size: 18, color: context.textSecondary),
         const SizedBox(width: 10),
 
         SizedBox(
           width: 90,
           child: Text(
             label,
-            style: TextStyle(fontSize: 13, color: AppColors.textMuted),
+            style: TextStyle(fontSize: 13, color: context.textSecondary),
           ),
         ),
         Expanded(
           child: Text(
             value,
             textAlign: .right,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 14,
               fontWeight: .w600,
-              color: Color(0xFF0F172A),
+              color: context.textPrimary,
             ),
           ),
         ),

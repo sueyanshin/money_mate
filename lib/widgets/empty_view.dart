@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:money_mate/core/extensions/theme_extension.dart';
 import 'package:money_mate/core/theme/app_colors.dart';
 
 class EmptyView extends StatelessWidget {
@@ -21,12 +22,12 @@ class EmptyView extends StatelessWidget {
             Container(
               padding: const .all(4),
               decoration: BoxDecoration(
-                color: AppColors.textMuted,
+                color: context.incomeBg,
                 borderRadius: .circular(50),
               ),
               child: Icon(
                 icon ?? Icons.money_off_rounded,
-                color: AppColors.onPrimary,
+                color: context.incomeAccent,
                 size: 32,
               ),
             ),
@@ -40,7 +41,7 @@ class EmptyView extends StatelessWidget {
             Text(
               message ?? "You haven't recorded any expenses or income. \nClick + button to add your first record.",
               textAlign: .center,
-              style: TextStyle(fontSize: 12, color: AppColors.textMuted),
+              style: TextStyle(fontSize: 12, color: context.textSecondary),
             ),
           ],
         ),

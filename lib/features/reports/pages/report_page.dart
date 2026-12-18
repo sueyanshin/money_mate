@@ -85,6 +85,7 @@ class _ReportView extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: context.cardBg,
                         borderRadius: .circular(20),
+                        border: Border.all(color: context.borderColor),
                         boxShadow: [
                           BoxShadow(
                             color: Colors.black.withValues(alpha: 0.02),
@@ -140,6 +141,7 @@ class _ReportView extends StatelessWidget {
                             decoration: BoxDecoration(
                               color: context.subtleSurface,
                               borderRadius: .circular(25),
+                              border: Border.all(color: context.borderColor),
                             ),
                             child: Row(
                               children: [
@@ -183,7 +185,7 @@ class _ReportView extends StatelessWidget {
                         _ReportMetricCard(
                           title: 'TOTAL INCOME',
                           amount: currencyFormat.format(state.totalIncome),
-                          amountColor: AppColors.primary,
+                          amountColor: context.incomeAccent,
                           badgeIcon: Icons.south,
                           badgeBg: context.incomeBg,
                           badgeColor: context.incomeAccent,
@@ -293,6 +295,7 @@ class _ReportView extends StatelessWidget {
                         decoration: BoxDecoration(
                           color: context.cardBg,
                           borderRadius: .circular(20),
+                          border: Border.all(color: context.borderColor),
                         ),
                         child: Column(
                           children: [
@@ -370,6 +373,7 @@ class _ReportView extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: context.cardBg,
                         borderRadius: .circular(20),
+                        border: Border.all(color: context.borderColor),
                       ),
                       child: Column(
                         children: [
@@ -404,6 +408,7 @@ class _ReportView extends StatelessWidget {
                             )
                           else
                             ListView.separated(
+                              padding: .zero,
                               shrinkWrap: true,
                               physics: NeverScrollableScrollPhysics(),
                               separatorBuilder: (_, _) =>
@@ -544,11 +549,11 @@ String _buildInsightMessage(ReportState state, NumberFormat format) {
   if (state.netSaving > 0) {
     final diff = state.expenseDifferenceFromPrev;
     final comparison = (state.prevExpense > 0 && diff < 0)
-        ? 'Your spending is ${format.format(diff.abs())} ks below last period'
+        ? ' Your spending is ${format.format(diff.abs())} ks below last period'
         : '';
     return 'Great job! You have saved ${state.savingsRate.toStringAsFixed(0)}% of your income this period. $comparison';
   }
-  return 'Your expenses exceeded your income this period. Review your top spending categories below to adjust your badget';
+  return 'Your expenses exceeded your income this period. Review your top spending categories below to adjust your badget.';
 }
 
 class _ReportMetricCard extends StatelessWidget {
@@ -579,6 +584,7 @@ class _ReportMetricCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: context.cardBg,
         borderRadius: .circular(18),
+        border: Border.all(color: context.borderColor),
       ),
       child: Row(
         mainAxisAlignment: .spaceBetween,

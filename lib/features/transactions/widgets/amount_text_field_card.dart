@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:money_mate/core/theme/app_colors.dart';
+import 'package:money_mate/core/extensions/theme_extension.dart';
 
 class AmountTextFieldCard extends StatelessWidget {
   const new({
@@ -29,9 +29,7 @@ class AmountTextFieldCard extends StatelessWidget {
                 Container(
                   padding: .symmetric(vertical: 4, horizontal: 8),
                   decoration: BoxDecoration(
-                    color: isExpense
-                        ? Colors.red.shade100
-                        : Colors.green.shade100,
+                    color: isExpense ? context.expenseBg : context.incomeBg,
                     borderRadius: .circular(20),
                   ),
                   child: Text(
@@ -40,8 +38,8 @@ class AmountTextFieldCard extends StatelessWidget {
                       fontSize: 12,
                       fontWeight: .bold,
                       color: isExpense
-                          ? Colors.red.shade900
-                          : Colors.green.shade900,
+                          ? context.expenseAccent
+                          : context.incomeAccent,
                     ),
                   ),
                 ),
@@ -62,14 +60,18 @@ class AmountTextFieldCard extends StatelessWidget {
               style: TextStyle(fontSize: 30, fontWeight: .bold),
 
               decoration: InputDecoration(
+                fillColor: context.cardBg,
                 floatingLabelBehavior: .always,
                 prefixText: 'MMK',
                 prefixStyle: TextStyle(
-                  color: AppColors.textMuted,
+                  color: context.textSecondary,
                   fontSize: 20,
                 ),
                 hintText: "10000",
-                hintStyle: TextStyle(fontSize: 30, color: AppColors.textMuted),
+                hintStyle: TextStyle(
+                  fontSize: 30,
+                  color: context.textSecondary.withValues(alpha: 0.3),
+                ),
 
                 border: OutlineInputBorder(
                   borderSide: .none,

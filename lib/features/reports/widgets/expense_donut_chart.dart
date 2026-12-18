@@ -71,7 +71,7 @@ class ExpenseDonutChart extends StatelessWidget {
                         titleStyle: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
-                          color: context.textPrimary,
+                          color: Colors.white,
                         ),
                         // Floating pill label shown on the selected slice
                         badgeWidget: isSelected
@@ -83,7 +83,7 @@ class ExpenseDonutChart extends StatelessWidget {
                   : [
                       PieChartSectionData(
                         value: 1,
-                        color: Colors.grey.shade200,
+                        color: context.subtleSurface,
                         radius: 32,
                         showTitle: false,
                       ),
@@ -164,11 +164,12 @@ class _SelectedSliceBadge extends StatelessWidget {
       decoration: BoxDecoration(
         color: context.cardBg,
         borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: context.borderColor),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.15),
+            color: Colors.black.withValues(alpha: context.isDark ? 0.35 : 0.12),
             blurRadius: 6,
-            offset: const Offset(0, 2),
+            offset: const Offset(0, 3),
           ),
         ],
       ),
