@@ -4,7 +4,9 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:get_it/get_it.dart';
+import 'package:money_mate/core/localization/locale_cubit.dart';
 import 'package:money_mate/core/router/app_router.dart';
 import 'package:money_mate/core/theme/app_theme.dart';
 import 'package:money_mate/core/theme/theme_cubit.dart';
@@ -56,6 +58,9 @@ Future<void> setupLocator() async {
   // Cubit
   sl.registerLazySingleton<ThemeCubit>(
     () => ThemeCubit(sl<SharedPreferences>()),
+  );
+  sl.registerLazySingleton<LocaleCubit>(
+    () => LocaleCubit(sl<SharedPreferences>()),
   );
   sl.registerFactory<SignUpCubit>(
     () => SignUpCubit(
@@ -110,19 +115,31 @@ class Main extends StatelessWidget {
     return MultiBlocProvider(
       providers: [
         BlocProvider(create: (_) => sl<ThemeCubit>()),
+        BlocProvider(create: (_) => sl<LocaleCubit>()),
         BlocProvider(lazy: false, create: (context) => sl<TransactionsCubit>()),
 
         BlocProvider(lazy: false, create: (_) => sl<ProfileCubit>()),
       ],
       child: BlocBuilder<ThemeCubit, ThemeMode>(
         builder: (context, themeMode) {
-          return MaterialApp.router(
-            routerConfig: AppRouter.router,
-            title: 'Money Mate',
-            debugShowCheckedModeBanner: false,
-            theme: AppTheme.lightTheme,
-            darkTheme: AppTheme.darkTheme,
-            themeMode: themeMode,
+          return BlocBuilder<LocaleCubit, Locale>(
+            builder: (context, locale) {
+              return MaterialApp.router(
+                routerConfig: AppRouter.router,
+                title: 'Money Mate',
+                debugShowCheckedModeBanner: false,
+                theme: AppTheme.lightTheme,
+                darkTheme: AppTheme.darkTheme,
+                themeMode: themeMode,
+                locale: locale,
+                supportedLocales: const [Locale('my'), Locale('en')],
+                localizationsDelegates: const [
+                  GlobalMaterialLocalizations.delegate,
+                  GlobalCupertinoLocalizations.delegate,
+                  GlobalWidgetsLocalizations.delegate,
+                ],
+              );
+            },
           );
         },
       ),

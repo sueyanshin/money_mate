@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:money_mate/core/extensions/snackbar_extension.dart';
 import 'package:money_mate/core/extensions/theme_extension.dart';
+import 'package:money_mate/core/localization/app_localizations.dart';
+import 'package:money_mate/core/localization/locale_cubit.dart';
 import 'package:money_mate/core/theme/app_colors.dart';
 import 'package:money_mate/core/theme/theme_cubit.dart';
 import 'package:money_mate/features/profile/cubit/profile_cubit.dart';
@@ -13,7 +15,7 @@ import 'package:money_mate/services/auth_service.dart';
 import 'package:money_mate/widgets/primary_button.dart';
 
 class ProfilePage extends StatelessWidget {
-  const new({super.key});
+  const ProfilePage({super.key});
 
   String _getInitial(String name) {
     final parts = name.trim().split(RegExp(r'\s+'));
@@ -28,6 +30,7 @@ class ProfilePage extends StatelessWidget {
   ) async {
     final controller = TextEditingController(text: currentName);
     final profileCubit = context.read<ProfileCubit>();
+    final langCode = context.read<LocaleCubit>().state.languageCode;
     bool isSaving = false;
 
     final updated = await showDialog<bool>(
@@ -36,15 +39,15 @@ class ProfilePage extends StatelessWidget {
       builder: (dialogContext) => StatefulBuilder(
         builder: (dialogContext, setDialogState) {
           return AlertDialog(
-            title: Text('Personal Information'),
+            title: Text(AppStrings.translate(langCode, 'personal_info')),
             content: TextField(
               controller: controller,
               autofocus: true,
-              textCapitalization: .words,
+              textCapitalization: TextCapitalization.words,
               enabled: !isSaving,
-              decoration: const InputDecoration(
-                labelText: 'Full Name',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: AppStrings.translate(langCode, 'full_name'),
+                border: const OutlineInputBorder(),
               ),
             ),
             actions: [
@@ -53,7 +56,7 @@ class ProfilePage extends StatelessWidget {
                 style: TextButton.styleFrom(
                   foregroundColor: context.textSecondary,
                 ),
-                child: const Text('Cancel'),
+                child: Text(AppStrings.translate(langCode, 'cancel')),
               ),
               TextButton(
                 onPressed: isSaving
@@ -75,36 +78,44 @@ class ProfilePage extends StatelessWidget {
                             );
                           }
                         }
-                        WidgetsBinding.instance.addPostFrameCallback(
-                          (_) => controller.dispose(),
-                        );
                       },
-                child: isSaving ? Text('Saving...') : Text('Save'),
+                child: Text(
+                  isSaving
+                      ? AppStrings.translate(langCode, 'saving')
+                      : AppStrings.translate(langCode, 'save'),
+                ),
               ),
             ],
           );
         },
       ),
     );
+
+    WidgetsBinding.instance.addPostFrameCallback((_) => controller.dispose());
+
     if (updated == true && context.mounted) {
-      context.showSnackBar('Profile name updated successfully');
+      context.showSnackBar(
+        AppStrings.translate(langCode, 'profile_name_updated'),
+      );
     }
   }
 
   Future<void> _confirmSignOut(BuildContext context) async {
-    final confirmed = await showDialog(
+    final langCode = context.read<LocaleCubit>().state.languageCode;
+    final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text('Logout'),
-        content: const Text('Are you sure you want to log out of MoneyMate?'),
+        title: Text(AppStrings.translate(langCode, 'logout')),
+        content: Text(AppStrings.translate(langCode, 'logout_confirm')),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
+            child: Text(AppStrings.translate(langCode, 'cancel')),
           ),
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Logout'),
+            style: TextButton.styleFrom(foregroundColor: context.expenseAccent),
+            child: Text(AppStrings.translate(langCode, 'logout')),
           ),
         ],
       ),
@@ -122,7 +133,7 @@ class ProfilePage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          'Profile',
+          context.tr('nav_profile'),
           style: TextStyle(
             fontSize: 20,
             fontWeight: .bold,
@@ -147,7 +158,7 @@ class ProfilePage extends StatelessWidget {
 
             return CustomScrollView(
               slivers: [
-                // profile summary card
+                // Profile Summary Card
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
@@ -170,9 +181,7 @@ class ProfilePage extends StatelessWidget {
                           end: .bottomRight,
                         ),
                         borderRadius: .circular(24),
-                        border: context.isDark
-                            ? Border.all(color: context.borderColor)
-                            : null,
+                        border: Border.all(color: context.borderColor),
                         boxShadow: [
                           BoxShadow(
                             color: Colors.black.withValues(alpha: 0.03),
@@ -184,7 +193,6 @@ class ProfilePage extends StatelessWidget {
                       child: Column(
                         children: [
                           // Avatar
-
                           Stack(
                             children: [
                               Container(
@@ -222,7 +230,7 @@ class ProfilePage extends StatelessWidget {
                                         width: 2,
                                       ),
                                     ),
-                                    child: Icon(
+                                    child: const Icon(
                                       Icons.edit,
                                       size: 13,
                                       color: Colors.white,
@@ -233,7 +241,8 @@ class ProfilePage extends StatelessWidget {
                             ],
                           ),
                           const SizedBox(height: 12),
-                          // Name and email
+
+                          // Name and Email
                           Text(
                             fullName,
                             style: TextStyle(
@@ -252,7 +261,7 @@ class ProfilePage extends StatelessWidget {
                           ),
                           const SizedBox(height: 3),
                           Text(
-                            "Member since: ${DateFormat('MMM yyyy').format(memberSince)}",
+                            "${context.tr('member_since')}: ${DateFormat('MMM yyyy').format(memberSince)}",
                             style: TextStyle(
                               fontSize: 11,
                               color: context.textSecondary,
@@ -271,24 +280,22 @@ class ProfilePage extends StatelessWidget {
                     child: Column(
                       children: [
                         _SectionHeader(
-                          title: 'Account',
-                          subtitle: 'Identity & Sync',
+                          title: context.tr('account'),
+                          subtitle: context.tr('identity_sync'),
                         ),
                         const SizedBox(height: 10),
                         Container(
                           decoration: BoxDecoration(
                             color: context.cardBg,
                             borderRadius: .circular(20),
-                            border: context.isDark
-                                ? Border.all(color: context.borderColor)
-                                : null,
+                            border: Border.all(color: context.borderColor),
                           ),
                           child: Column(
                             children: [
                               _SettingsTile(
                                 icon: Icons.badge_outlined,
-                                title: 'Personal Information',
-                                subtitle: 'Update your display name',
+                                title: context.tr('personal_info'),
+                                subtitle: context.tr('update_display_name'),
                                 trailing: Icon(
                                   Icons.chevron_right,
                                   color: context.textSecondary,
@@ -296,23 +303,22 @@ class ProfilePage extends StatelessWidget {
                                 onTap: () =>
                                     _showEditNameDialog(context, fullName),
                               ),
-                              _TileDivider(),
+                              const _TileDivider(),
                               _SettingsTile(
                                 icon: Icons.category_outlined,
-                                title: 'Manage Categories',
-                                subtitle:
-                                    'Create, edit or delete custom categories',
-                                trailing: (Icon(
+                                title: context.tr('manage_categories'),
+                                subtitle: context.tr('manage_categories_sub'),
+                                trailing: Icon(
                                   Icons.chevron_right,
                                   color: context.textSecondary,
-                                )),
+                                ),
                                 onTap: () => context.push('/categories'),
                               ),
-                              _TileDivider(),
+                              const _TileDivider(),
                               _SettingsTile(
                                 icon: Icons.payment_outlined,
-                                title: 'Default Currency',
-                                subtitle: 'System fixed regional payment',
+                                title: context.tr('default_currency'),
+                                subtitle: context.tr('currency_sub'),
                                 trailing: Container(
                                   padding: .symmetric(
                                     horizontal: 10,
@@ -324,7 +330,6 @@ class ProfilePage extends StatelessWidget {
                                   ),
                                   child: Row(
                                     mainAxisSize: .min,
-
                                     spacing: 4,
                                     children: [
                                       Text(
@@ -337,22 +342,48 @@ class ProfilePage extends StatelessWidget {
                                       ),
                                       Icon(
                                         Icons.lock_outline,
-                                        size: 20,
+                                        size: 16,
                                         color: context.textSecondary,
                                       ),
                                     ],
                                   ),
                                 ),
                               ),
-                              _TileDivider(),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
 
+                const SliverToBoxAdapter(child: SizedBox(height: 20)),
+
+                // Preferences Section
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                    child: Column(
+                      children: [
+                        _SectionHeader(
+                          title: context.tr('preferences'),
+                          subtitle: context.tr('theme_and_language'),
+                        ),
+                        const SizedBox(height: 10),
+                        Container(
+                          decoration: BoxDecoration(
+                            color: context.cardBg,
+                            borderRadius: .circular(20),
+                            border: Border.all(color: context.borderColor),
+                          ),
+                          child: Column(
+                            children: [
                               BlocBuilder<ThemeCubit, ThemeMode>(
                                 builder: (context, themeMode) {
-                                  final subtitle = switch (themeMode) {
-                                    ThemeMode.system =>
-                                      "Matches device settings",
-                                    ThemeMode.light => "Always light theme",
-                                    ThemeMode.dark => "Always dark theme",
+                                  final subtitleKey = switch (themeMode) {
+                                    ThemeMode.system => 'theme_system_sub',
+                                    ThemeMode.light => 'theme_light_sub',
+                                    ThemeMode.dark => 'theme_dark_sub',
                                   };
 
                                   final icon = switch (themeMode) {
@@ -365,33 +396,104 @@ class ProfilePage extends StatelessWidget {
 
                                   return _ThemeSwitcher(
                                     icon: icon,
-                                    subtitle: subtitle,
+                                    subtitle: context.tr(subtitleKey),
                                     themeMode: themeMode,
                                   );
                                 },
                               ),
-                              // _SettingsTile(
-                              //   icon: Icons.auto_awesome_outlined,
-                              //   title: 'Load Demo Data',
-                              //   subtitle: 'Populate sample Nov & Dec 2026 transactions',
-                              //   trailing: const Icon(
-                              //     Icons.chevron_right,
-                              //     color: Color(0xFF94A3B8),
-                              //   ),
-                              //   onTap: () async {
-                              //     await sl<DemoDataService>()
-                              //         .seedShowcaseData();
-                              //     if (context.mounted) {
-                              //       ScaffoldMessenger.of(context).showSnackBar(
-                              //         const SnackBar(
-                              //           content: Text(
-                              //             'Demo showcase data loaded!',
-                              //           ),
-                              //         ),
-                              //       );
-                              //     }
-                              //   },
-                              // ),
+                              const _TileDivider(),
+                              BlocBuilder<LocaleCubit, Locale>(
+                                builder: (context, locale) {
+                                  return Padding(
+                                    padding: .symmetric(
+                                      horizontal: 14,
+                                      vertical: 14,
+                                    ),
+                                    child: Column(
+                                      crossAxisAlignment: .start,
+                                      children: [
+                                        Row(
+                                          children: [
+                                            Container(
+                                              width: 38,
+                                              height: 38,
+                                              decoration: BoxDecoration(
+                                                color: context.incomeBg,
+                                                borderRadius: .circular(11),
+                                              ),
+                                              child: Icon(
+                                                Icons.language_outlined,
+                                                size: 19,
+                                                color: context.incomeAccent,
+                                              ),
+                                            ),
+                                            const SizedBox(width: 12),
+                                            Expanded(
+                                              child: Column(
+                                                crossAxisAlignment: .start,
+                                                children: [
+                                                  Text(
+                                                    context.tr('language'),
+                                                    style: TextStyle(
+                                                      fontSize: 14,
+                                                      fontWeight: .bold,
+                                                      color:
+                                                          context.textPrimary,
+                                                    ),
+                                                  ),
+                                                  Text(
+                                                    context.tr('language_sub'),
+                                                    style: TextStyle(
+                                                      fontSize: 12,
+                                                      color:
+                                                          context.textSecondary,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        const SizedBox(height: 12),
+                                        SizedBox(
+                                          width: double.infinity,
+                                          child: SegmentedButton<String>(
+                                            showSelectedIcon: false,
+                                            segments: const [
+                                              ButtonSegment(
+                                                value: 'en',
+                                                label: Text(
+                                                  'English',
+                                                  style: TextStyle(
+                                                    fontSize: 12,
+                                                  ),
+                                                ),
+                                              ),
+                                              ButtonSegment(
+                                                value: 'my',
+                                                label: Text(
+                                                  'မြန်မာ (Burmese)',
+                                                  style: TextStyle(
+                                                    fontSize: 12,
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
+                                            selected: {locale.languageCode},
+                                            onSelectionChanged: (selection) {
+                                              context
+                                                  .read<LocaleCubit>()
+                                                  .setLocale(
+                                                    Locale(selection.first),
+                                                  );
+                                            },
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  );
+                                },
+                              ),
                             ],
                           ),
                         ),
@@ -400,15 +502,18 @@ class ProfilePage extends StatelessWidget {
                   ),
                 ),
 
-                SliverToBoxAdapter(child: SizedBox(height: 20)),
-                // Logout btn
+                const SliverToBoxAdapter(child: SizedBox(height: 20)),
+
+                // Logout Button
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 90),
                     child: PrimaryButton(
-                      backgroundColor: AppColors.expense.withValues(alpha: 0.8),
+                      backgroundColor: AppColors.expense.withValues(
+                        alpha: 0.85,
+                      ),
                       foregroundColor: Colors.white,
-                      label: "Logout",
+                      label: context.tr('logout'),
                       onPressed: () => _confirmSignOut(context),
                     ),
                   ),
@@ -423,7 +528,7 @@ class ProfilePage extends StatelessWidget {
 }
 
 class _ThemeSwitcher extends StatelessWidget {
-  const new({
+  const _ThemeSwitcher({
     required this.icon,
     required this.subtitle,
     required this.themeMode,
@@ -457,7 +562,7 @@ class _ThemeSwitcher extends StatelessWidget {
                   crossAxisAlignment: .start,
                   children: [
                     Text(
-                      'Appearance',
+                      context.tr('appearance'),
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: .w600,
@@ -481,18 +586,27 @@ class _ThemeSwitcher extends StatelessWidget {
             width: double.infinity,
             child: SegmentedButton<ThemeMode>(
               showSelectedIcon: false,
-              segments: const [
+              segments: [
                 ButtonSegment(
                   value: ThemeMode.system,
-                  label: Text('System', style: TextStyle(fontSize: 12)),
+                  label: Text(
+                    context.tr('theme_system'),
+                    style: const TextStyle(fontSize: 12),
+                  ),
                 ),
                 ButtonSegment(
                   value: ThemeMode.light,
-                  label: Text('Light', style: TextStyle(fontSize: 12)),
+                  label: Text(
+                    context.tr('theme_light'),
+                    style: const TextStyle(fontSize: 12),
+                  ),
                 ),
                 ButtonSegment(
                   value: ThemeMode.dark,
-                  label: Text('Dark', style: TextStyle(fontSize: 12)),
+                  label: Text(
+                    context.tr('theme_dark'),
+                    style: const TextStyle(fontSize: 12),
+                  ),
                 ),
               ],
               selected: {themeMode},
@@ -511,7 +625,7 @@ class _SectionHeader extends StatelessWidget {
   final String title;
   final String subtitle;
 
-  const new({required this.title, required this.subtitle});
+  const _SectionHeader({required this.title, required this.subtitle});
 
   @override
   Widget build(BuildContext context) {
@@ -526,20 +640,22 @@ class _SectionHeader extends StatelessWidget {
             color: context.textPrimary,
           ),
         ),
-        Text(
-          subtitle,
-          style: TextStyle(
-            fontSize: 12,
-            fontWeight: .w500,
-            color: context.textSecondary,
-          ),
-        ),
+        // Text(
+        //   subtitle,
+        //   style: TextStyle(
+        //     fontSize: 12,
+        //     fontWeight: .w500,
+        //     color: context.textSecondary,
+        //   ),
+        // ),
       ],
     );
   }
 }
 
 class _TileDivider extends StatelessWidget {
+  const _TileDivider();
+
   @override
   Widget build(BuildContext context) {
     return Divider(
@@ -558,7 +674,7 @@ class _SettingsTile extends StatelessWidget {
   final Widget trailing;
   final VoidCallback? onTap;
 
-  const new({
+  const _SettingsTile({
     required this.icon,
     required this.title,
     required this.subtitle,

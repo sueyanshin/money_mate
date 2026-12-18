@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:money_mate/core/extensions/theme_extension.dart';
+import 'package:money_mate/core/localization/app_localizations.dart';
 import 'package:money_mate/core/theme/app_colors.dart';
-import 'package:money_mate/features/transactions/widgets/transaction_detail_sheet.dart';
 import 'package:money_mate/features/transactions/cubit/transactions_cubit.dart';
 import 'package:money_mate/features/transactions/cubit/transactions_state.dart';
+import 'package:money_mate/features/transactions/widgets/transaction_detail_sheet.dart';
 import 'package:money_mate/models/category_model.dart';
 import 'package:money_mate/widgets/empty_view.dart';
 import 'package:money_mate/widgets/error_view.dart';
@@ -14,16 +15,16 @@ import 'package:money_mate/widgets/segment_tab.dart';
 import 'package:money_mate/widgets/transaction_row.dart';
 
 class TransactionsPage extends StatelessWidget {
-  const new({super.key});
+  const TransactionsPage({super.key});
 
-  String _formatDateHeader(DateTime date) {
+  String _formatDateHeader(BuildContext context, DateTime date) {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final yesterday = today.subtract(const Duration(days: 1));
     final formatted = DateFormat("MMM d, yyyy").format(date).toUpperCase();
 
-    if (date == today) return "TODAY $formatted";
-    if (date == yesterday) return "YESTERDAY $formatted";
+    if (date == today) return "${context.tr('today')} $formatted";
+    if (date == yesterday) return "${context.tr('yesterday')} $formatted";
 
     return formatted;
   }
@@ -37,7 +38,7 @@ class TransactionsPage extends StatelessWidget {
         child: BlocBuilder<TransactionsCubit, TransactionsState>(
           builder: (context, state) {
             if (state is TransactionsLoading || state is TransactionsInitial) {
-              return LoadingView();
+              return const LoadingView();
             }
             if (state is TransactionError) {
               return ErrorView(errorMessage: state.message);
@@ -49,6 +50,7 @@ class TransactionsPage extends StatelessWidget {
 
             return CustomScrollView(
               slivers: [
+                // Header
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: .fromLTRB(16, 12, 16, 16),
@@ -56,7 +58,7 @@ class TransactionsPage extends StatelessWidget {
                       crossAxisAlignment: .start,
                       children: [
                         Text(
-                          'Transactions',
+                          context.tr('transactions_title'),
                           style: TextStyle(
                             fontSize: 20,
                             fontWeight: .bold,
@@ -65,7 +67,7 @@ class TransactionsPage extends StatelessWidget {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          "Track where money goes",
+                          context.tr('transactions_subtitle'),
                           style: TextStyle(
                             fontSize: 13,
                             color: context.textSecondary,
@@ -76,7 +78,7 @@ class TransactionsPage extends StatelessWidget {
                   ),
                 ),
 
-                // Month selector + total in / out summary card
+                // Month Selector + Total In / Out Summary Card
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: const .symmetric(horizontal: 16),
@@ -85,9 +87,7 @@ class TransactionsPage extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: context.cardBg,
                         borderRadius: .circular(20),
-                        border: context.isDark
-                            ? Border.all(color: context.borderColor)
-                            : null,
+                        border: Border.all(color: context.borderColor),
                         boxShadow: [
                           BoxShadow(
                             color: Colors.black.withValues(alpha: 0.03),
@@ -98,7 +98,7 @@ class TransactionsPage extends StatelessWidget {
                       ),
                       child: Column(
                         children: [
-                          // Month switcher
+                          // Month Switcher
                           Row(
                             mainAxisAlignment: .spaceBetween,
                             children: [
@@ -108,9 +108,8 @@ class TransactionsPage extends StatelessWidget {
                                       .read<TransactionsCubit>()
                                       .previousMonth();
                                 },
-                                icon: Icon(Icons.chevron_left),
+                                icon: const Icon(Icons.chevron_left),
                               ),
-
                               Row(
                                 children: [
                                   Icon(
@@ -130,24 +129,23 @@ class TransactionsPage extends StatelessWidget {
                                   ),
                                 ],
                               ),
-
                               IconButton(
                                 onPressed: () {
                                   context.read<TransactionsCubit>().nextMonth();
                                 },
-                                icon: Icon(Icons.chevron_right),
+                                icon: const Icon(Icons.chevron_right),
                               ),
                             ],
                           ),
 
                           const SizedBox(height: 12),
 
-                          // Total In & Out card
+                          // Total In & Out Cards
                           Row(
                             children: [
                               Expanded(
                                 child: _SummaryBox(
-                                  label: 'TOTAL IN',
+                                  label: context.tr('total_in'),
                                   icon: Icons.south,
                                   amountText:
                                       "+ MMK\n${currencyFormat.format(loaded.monthlyTotalIn)}",
@@ -158,7 +156,7 @@ class TransactionsPage extends StatelessWidget {
                               const SizedBox(width: 12),
                               Expanded(
                                 child: _SummaryBox(
-                                  label: "TOTAL OUT",
+                                  label: context.tr('total_out'),
                                   icon: Icons.north,
                                   amountText:
                                       "- MMK\n${currencyFormat.format(loaded.monthlyTotalOut)}",
@@ -174,7 +172,7 @@ class TransactionsPage extends StatelessWidget {
                   ),
                 ),
 
-                // Filter
+                // Segmented Filter Tabs
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: const .fromLTRB(16, 18, 16, 10),
@@ -188,7 +186,8 @@ class TransactionsPage extends StatelessWidget {
                         children: [
                           Expanded(
                             child: SegmentTab(
-                              label: "All (${loaded.allCount})",
+                              label:
+                                  "${context.tr('filter_all')} (${loaded.allCount})",
                               isSelected: loaded.filterType == null,
                               onTap: () => context
                                   .read<TransactionsCubit>()
@@ -197,7 +196,8 @@ class TransactionsPage extends StatelessWidget {
                           ),
                           Expanded(
                             child: SegmentTab(
-                              label: "Income (${loaded.incomeCount})",
+                              label:
+                                  "${context.tr('filter_income')} (${loaded.incomeCount})",
                               isSelected:
                                   loaded.filterType == TransactionType.income,
                               onTap: () => context
@@ -205,10 +205,10 @@ class TransactionsPage extends StatelessWidget {
                                   .setFilter(TransactionType.income),
                             ),
                           ),
-
                           Expanded(
                             child: SegmentTab(
-                              label: "Expense (${loaded.expenseCount})",
+                              label:
+                                  "${context.tr('filter_expense')} (${loaded.expenseCount})",
                               isSelected:
                                   loaded.filterType == TransactionType.expense,
                               onTap: () => context
@@ -222,7 +222,7 @@ class TransactionsPage extends StatelessWidget {
                   ),
                 ),
 
-                // Hint
+                // Hint Bar
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: .fromLTRB(16, 4, 16, 4),
@@ -236,16 +236,16 @@ class TransactionsPage extends StatelessWidget {
                         const SizedBox(width: 4),
                         Expanded(
                           child: Text(
-                            "Tap transaction to edit or view details",
+                            context.tr('tap_hint'),
                             style: TextStyle(
                               fontSize: 11,
                               color: context.textSecondary,
                             ),
                           ),
                         ),
-
+                        const SizedBox(width: 8),
                         Text(
-                          'Sorted by Newest',
+                          context.tr('sorted_newest'),
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: .w500,
@@ -257,7 +257,7 @@ class TransactionsPage extends StatelessWidget {
                   ),
                 ),
 
-                // Empty state or group transaction list
+                // Empty State or Grouped Transaction List
                 if (dateKeys.isEmpty)
                   SliverFillRemaining(
                     hasScrollBody: false,
@@ -265,7 +265,7 @@ class TransactionsPage extends StatelessWidget {
                       padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
                       child: EmptyView(
                         message:
-                            "No transactions in ${DateFormat("MMMM yyyy").format(loaded.selectedMonth)}",
+                            "${context.tr('no_transactions_in')} ${DateFormat("MMMM yyyy").format(loaded.selectedMonth)}",
                       ),
                     ),
                   )
@@ -274,12 +274,11 @@ class TransactionsPage extends StatelessWidget {
                     padding: const EdgeInsets.fromLTRB(16, 16, 16, 90),
                     sliver: SliverList.separated(
                       itemCount: dateKeys.length,
-                      separatorBuilder: (_, _) => const SizedBox(height: 18),
+                      separatorBuilder: (_, __) => const SizedBox(height: 18),
                       itemBuilder: (context, index) {
                         final date = dateKeys[index];
                         final dayTransactions = groupedMap[date]!;
 
-                        // calculate net total (+ or -)
                         final dayNet = dayTransactions.fold(
                           0.0,
                           (sum, tx) => tx.type == TransactionType.income
@@ -291,14 +290,14 @@ class TransactionsPage extends StatelessWidget {
                         return Column(
                           crossAxisAlignment: .start,
                           children: [
-                            //Day Section Header + Daily net total
+                            // Day Section Header + Daily Net Total
                             Padding(
                               padding: .only(bottom: 8),
                               child: Row(
                                 mainAxisAlignment: .spaceBetween,
                                 children: [
                                   Text(
-                                    _formatDateHeader(date),
+                                    _formatDateHeader(context, date),
                                     style: TextStyle(
                                       fontSize: 12,
                                       fontWeight: .bold,
@@ -319,14 +318,12 @@ class TransactionsPage extends StatelessWidget {
                                 ],
                               ),
                             ),
-                            // Grouped White Card for all transactions on this date
+                            // Grouped Card for all transactions on this date
                             Container(
                               decoration: BoxDecoration(
                                 color: context.cardBg,
                                 borderRadius: .circular(18),
-                                border: context.isDark
-                                    ? Border.all(color: context.borderColor)
-                                    : null,
+                                border: Border.all(color: context.borderColor),
                                 boxShadow: [
                                   BoxShadow(
                                     color: Colors.black.withValues(alpha: 0.02),
@@ -339,7 +336,7 @@ class TransactionsPage extends StatelessWidget {
                                 padding: .zero,
                                 shrinkWrap: true,
                                 physics: const NeverScrollableScrollPhysics(),
-                                separatorBuilder: (_, _) => Divider(
+                                separatorBuilder: (_, __) => Divider(
                                   height: 1,
                                   indent: 68,
                                   endIndent: 16,
@@ -380,7 +377,7 @@ class _SummaryBox extends StatelessWidget {
   final Color bgColor;
   final Color accentColor;
 
-  const new({
+  const _SummaryBox({
     required this.label,
     required this.icon,
     required this.amountText,

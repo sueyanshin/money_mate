@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:money_mate/core/extensions/theme_extension.dart';
+import 'package:money_mate/core/localization/app_localizations.dart';
 import 'package:money_mate/core/theme/app_colors.dart';
 import 'package:money_mate/models/category_model.dart';
 
@@ -30,7 +31,7 @@ class CategoryCard extends StatelessWidget {
         child: AnimatedContainer(
           alignment: Alignment.center,
           duration: const Duration(milliseconds: 200),
-          padding: const EdgeInsets.all(12.0),
+          padding: const EdgeInsets.all(10.0),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(20),
             color: isSelected
@@ -44,7 +45,7 @@ class CategoryCard extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
-            spacing: 8,
+            spacing: 6,
             children: [
               Container(
                 padding: const EdgeInsets.all(8),
@@ -60,12 +61,13 @@ class CategoryCard extends StatelessWidget {
               ),
               Flexible(
                 child: Text(
-                  category.name,
+                  context.trCategory(category.id, category.name),
                   textAlign: TextAlign.center,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 11,
+                    height: 1.3,
                     fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
                     color: isSelected
                         ? theme.colorScheme.onPrimaryContainer

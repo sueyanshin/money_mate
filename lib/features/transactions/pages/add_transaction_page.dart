@@ -5,6 +5,8 @@ import 'package:intl/intl.dart';
 import 'package:money_mate/core/constants/default_categories.dart';
 import 'package:money_mate/core/extensions/snackbar_extension.dart';
 import 'package:money_mate/core/extensions/theme_extension.dart';
+import 'package:money_mate/core/localization/app_localizations.dart';
+import 'package:money_mate/core/localization/locale_cubit.dart';
 import 'package:money_mate/core/theme/app_colors.dart';
 import 'package:money_mate/features/category/cubit/category_cubit.dart';
 import 'package:money_mate/features/category/cubit/category_state.dart';
@@ -23,7 +25,7 @@ import 'package:money_mate/widgets/segment_tab.dart';
 
 class AddTransactionPage extends StatelessWidget {
   final TransactionModel? transaction;
-  const new({super.key, this.transaction});
+  const AddTransactionPage({super.key, this.transaction});
 
   @override
   Widget build(BuildContext context) {
@@ -44,7 +46,7 @@ class AddTransactionPage extends StatelessWidget {
 
 class _AddTransactionView extends StatefulWidget {
   final TransactionModel? existingTransaction;
-  const new({required this.existingTransaction});
+  const _AddTransactionView({required this.existingTransaction});
 
   @override
   State<_AddTransactionView> createState() => __AddTransactionViewState();
@@ -57,6 +59,15 @@ class __AddTransactionViewState extends State<_AddTransactionView> {
   final _dateController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
   String? _lastAutoTitle;
+
+  String _localizedCategoryLabel(CategoryModel category) {
+    final langCode = context.read<LocaleCubit>().state.languageCode;
+    return AppStrings.categoryName(
+      langCode,
+      categoryId: category.id,
+      fallbackName: category.name,
+    );
+  }
 
   @override
   void initState() {
@@ -71,9 +82,10 @@ class __AddTransactionViewState extends State<_AddTransactionView> {
       _dateController.text = DateFormat("MMM d, yyyy").format(tx.dateTime);
     } else {
       _dateController.text = DateFormat("MMM d, yyyy").format(DateTime.now());
-      final initialCatName = DefaultCategories.expense.first.name;
-      _titleController.text = initialCatName;
-      _lastAutoTitle = initialCatName;
+      final initialCat = DefaultCategories.expense.first;
+      final localizedName = _localizedCategoryLabel(initialCat);
+      _titleController.text = localizedName;
+      _lastAutoTitle = localizedName;
     }
   }
 
@@ -89,10 +101,12 @@ class __AddTransactionViewState extends State<_AddTransactionView> {
   void _onCategoryTapped(CategoryModel category) {
     context.read<AddTransactionCubit>().selectCategory(category);
     final currentText = _titleController.text.trim();
-    // auto-fill
+    final localizedName = _localizedCategoryLabel(category);
+
+    // Auto-fill with localized category name if empty or still auto-filled
     if (currentText.isEmpty || currentText == _lastAutoTitle) {
-      _titleController.text = category.name;
-      _lastAutoTitle = category.name;
+      _titleController.text = localizedName;
+      _lastAutoTitle = localizedName;
     }
   }
 
@@ -103,7 +117,9 @@ class __AddTransactionViewState extends State<_AddTransactionView> {
       initialDate: currentDate.isAfter(now) ? now : currentDate,
       firstDate: DateTime(2020),
       lastDate: now,
-      helpText: "Select Date",
+      helpText: context.read<LocaleCubit>().isMyanmar
+          ? 'ရက်စွဲရွေးချယ်ပါ'
+          : 'Select Date',
     );
     if (picked != null && mounted) {
       final updateDateTime = DateTime(
@@ -122,8 +138,8 @@ class __AddTransactionViewState extends State<_AddTransactionView> {
 
   void _onSave() {
     if (!_formKey.currentState!.validate()) return;
-    final rawAount = _amountController.text.replaceAll(",", "").trim();
-    final amount = double.tryParse(rawAount) ?? 0.0;
+    final rawAmount = _amountController.text.replaceAll(",", "").trim();
+    final amount = double.tryParse(rawAmount) ?? 0.0;
 
     context.read<AddTransactionCubit>().submitTransaction(
       amount: amount,
@@ -140,11 +156,11 @@ class __AddTransactionViewState extends State<_AddTransactionView> {
       listenWhen: (prev, curr) =>
           prev.type != curr.type || prev.status != curr.status,
       listener: (context, state) {
-        // sync auto-filled title when expense/income switch
         final currentText = _titleController.text.trim();
+        final localizedName = _localizedCategoryLabel(state.selectedCategory);
         if (currentText.isEmpty || currentText == _lastAutoTitle) {
-          _titleController.text = state.selectedCategory.name;
-          _lastAutoTitle = state.selectedCategory.name;
+          _titleController.text = localizedName;
+          _lastAutoTitle = localizedName;
         }
 
         if (state.status == AddTransactionStatus.failure &&
@@ -154,7 +170,7 @@ class __AddTransactionViewState extends State<_AddTransactionView> {
             backgroundColor: AppColors.expense,
           );
         } else if (state.status == AddTransactionStatus.success) {
-          context.showSnackBar("Transaction Saved");
+          context.showSnackBar(context.tr('transaction_saved', listen: false));
           context.pop();
         }
       },
@@ -166,8 +182,8 @@ class __AddTransactionViewState extends State<_AddTransactionView> {
           appBar: AppBar(
             title: Text(
               widget.existingTransaction != null
-                  ? 'Edit Transaction'
-                  : 'Add Transaction',
+                  ? context.tr('edit_transaction')
+                  : context.tr('add_transaction'),
             ),
           ),
           body: SingleChildScrollView(
@@ -186,7 +202,7 @@ class __AddTransactionViewState extends State<_AddTransactionView> {
                       children: [
                         Expanded(
                           child: SegmentTab(
-                            label: 'Expense',
+                            label: context.tr('expense'),
                             isSelected: txState.type == TransactionType.expense,
                             onTap: () {
                               context.read<AddTransactionCubit>().changeType(
@@ -197,7 +213,7 @@ class __AddTransactionViewState extends State<_AddTransactionView> {
                         ),
                         Expanded(
                           child: SegmentTab(
-                            label: 'Income',
+                            label: context.tr('income'),
                             isSelected: txState.type == TransactionType.income,
                             onTap: () {
                               context.read<AddTransactionCubit>().changeType(
@@ -224,7 +240,7 @@ class __AddTransactionViewState extends State<_AddTransactionView> {
                     mainAxisAlignment: .spaceBetween,
                     children: [
                       Text(
-                        "Select Category",
+                        context.tr('select_category'),
                         style: TextStyle(
                           fontWeight: .bold,
                           color: theme.colorScheme.onSurface,
@@ -239,15 +255,18 @@ class __AddTransactionViewState extends State<_AddTransactionView> {
                           );
                         },
                         child: Text(
-                          "Add New",
-                          style: TextStyle(fontWeight: .bold, fontSize: 14),
+                          context.tr('add_new'),
+                          style: const TextStyle(
+                            fontWeight: .bold,
+                            fontSize: 14,
+                          ),
                         ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 8),
 
-                  // Horizontal Category List (Default + Custom from CategoryCubit)
+                  // Category Grid (Default + Custom)
                   BlocBuilder<CategoryCubit, CategoryState>(
                     builder: (context, catState) {
                       if (catState is CategoryLoading) {
@@ -267,7 +286,7 @@ class __AddTransactionViewState extends State<_AddTransactionView> {
                       return GridView.builder(
                         padding: .zero,
                         shrinkWrap: true,
-                        physics: NeverScrollableScrollPhysics(),
+                        physics: const NeverScrollableScrollPhysics(),
                         gridDelegate:
                             const SliverGridDelegateWithFixedCrossAxisCount(
                               crossAxisCount: 3,
@@ -276,10 +295,8 @@ class __AddTransactionViewState extends State<_AddTransactionView> {
                               mainAxisExtent: 110,
                             ),
                         itemCount: categories.length,
-
-                        itemBuilder: ((context, index) {
+                        itemBuilder: (context, index) {
                           final category = categories[index];
-
                           final isSelected =
                               category.id == txState.selectedCategory.id;
 
@@ -288,13 +305,14 @@ class __AddTransactionViewState extends State<_AddTransactionView> {
                             isSelected: isSelected,
                             onTap: () => _onCategoryTapped(category),
                           );
-                        }),
+                        },
                       );
                     },
                   ),
 
                   const SizedBox(height: 20),
-                  // Details Info Textfields:
+
+                  // Details Info Textfields
                   Card(
                     child: Padding(
                       padding: const EdgeInsets.all(16.0),
@@ -303,11 +321,10 @@ class __AddTransactionViewState extends State<_AddTransactionView> {
                         children: [
                           ValueListenableBuilder<TextEditingValue>(
                             valueListenable: _titleController,
-
                             builder: (context, value, _) {
                               return PrimaryTextField(
                                 controller: _titleController,
-                                label: "Title",
+                                label: context.tr('title'),
                                 hint: "City Mart Groceries",
                                 prefixIcon: Icons.shopping_bag_outlined,
                                 suffixIcon: value.text.isNotEmpty
@@ -315,13 +332,16 @@ class __AddTransactionViewState extends State<_AddTransactionView> {
                                         onPressed: () {
                                           _titleController.clear();
                                         },
-                                        icon: Icon(Icons.close, size: 18),
+                                        icon: const Icon(Icons.close, size: 18),
                                         tooltip: 'Clear title',
                                       )
                                     : null,
                                 validator: (value) {
-                                  if (value == null || value.isEmpty) {
-                                    return "Please enter transaction title";
+                                  if (value == null || value.trim().isEmpty) {
+                                    return context.tr(
+                                      'title_required',
+                                      listen: false,
+                                    );
                                   }
                                   return null;
                                 },
@@ -331,15 +351,14 @@ class __AddTransactionViewState extends State<_AddTransactionView> {
                           PrimaryTextField(
                             onTap: () => _selectDate(txState.dateTime),
                             controller: _dateController,
-                            label: "Date",
+                            label: context.tr('date'),
                             hint: "",
                             readOnly: true,
                             prefixIcon: Icons.calendar_month,
                           ),
-
                           PrimaryTextField(
                             controller: _noteController,
-                            label: "Note  (Optional)",
+                            label: context.tr('note_optional'),
                             maxLines: 3,
                             hint: "Weekly vegetable and pantry restocking",
                           ),
@@ -357,13 +376,11 @@ class __AddTransactionViewState extends State<_AddTransactionView> {
                         width: double.infinity,
                         child: PrimaryButton(
                           label: isSubmitting
-                              ? "Saving..."
+                              ? context.tr('saving')
                               : (widget.existingTransaction != null)
-                              ? 'Update Transaction'
-                              : 'Save Transaction',
-                          onPressed: isDisabled
-                              ? null
-                              : isSubmitting
+                              ? context.tr('update_transaction')
+                              : context.tr('save_transaction'),
+                          onPressed: (isDisabled || isSubmitting)
                               ? null
                               : _onSave,
                         ),

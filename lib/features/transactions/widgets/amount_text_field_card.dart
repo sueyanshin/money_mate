@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:money_mate/core/extensions/theme_extension.dart';
+import 'package:money_mate/core/localization/app_localizations.dart';
 
 class AmountTextFieldCard extends StatelessWidget {
-  const new({
+  const AmountTextFieldCard({
     super.key,
     required this.isExpense,
-    required this._amountController,
-  });
+    required TextEditingController amountController,
+  }) : _amountController = amountController;
 
   final bool isExpense;
   final TextEditingController _amountController;
@@ -23,8 +24,8 @@ class AmountTextFieldCard extends StatelessWidget {
               mainAxisAlignment: .spaceBetween,
               children: [
                 Text(
-                  'AMOUNT',
-                  style: TextStyle(fontSize: 12, fontWeight: .bold),
+                  context.tr('amount'),
+                  style: const TextStyle(fontSize: 12, fontWeight: .bold),
                 ),
                 Container(
                   padding: .symmetric(vertical: 4, horizontal: 8),
@@ -33,7 +34,9 @@ class AmountTextFieldCard extends StatelessWidget {
                     borderRadius: .circular(20),
                   ),
                   child: Text(
-                    isExpense ? 'Cash Outflow' : 'Cash Inflow',
+                    isExpense
+                        ? context.tr('cash_outflow')
+                        : context.tr('cash_inflow'),
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: .bold,
@@ -57,12 +60,12 @@ class AmountTextFieldCard extends StatelessWidget {
                 FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}')),
               ],
               textInputAction: .done,
-              style: TextStyle(fontSize: 30, fontWeight: .bold),
-
+              style: const TextStyle(fontSize: 30, fontWeight: .bold),
               decoration: InputDecoration(
+                counterText: '',
                 fillColor: context.cardBg,
                 floatingLabelBehavior: .always,
-                prefixText: 'MMK',
+                prefixText: 'MMK ',
                 prefixStyle: TextStyle(
                   color: context.textSecondary,
                   fontSize: 20,
@@ -72,7 +75,6 @@ class AmountTextFieldCard extends StatelessWidget {
                   fontSize: 30,
                   color: context.textSecondary.withValues(alpha: 0.3),
                 ),
-
                 border: OutlineInputBorder(
                   borderSide: .none,
                   borderRadius: .circular(18),
@@ -85,18 +87,17 @@ class AmountTextFieldCard extends StatelessWidget {
                   borderSide: .none,
                   borderRadius: .circular(18),
                 ),
-                errorBorder: OutlineInputBorder(borderSide: .none),
+                errorBorder: const OutlineInputBorder(borderSide: .none),
               ),
-
               validator: (value) {
-                if (value == null || value.isEmpty) {
-                  return "Please enter an amount";
+                if (value == null || value.trim().isEmpty) {
+                  return context.tr('amount_required');
                 }
                 final parsed = double.tryParse(
                   value.replaceAll(',', '').trim(),
                 );
                 if (parsed == null || parsed <= 0) {
-                  return "Please enter an amount greater than 0";
+                  return context.tr('amount_invalid');
                 }
                 return null;
               },

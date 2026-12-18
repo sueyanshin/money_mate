@@ -2,6 +2,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:money_mate/core/extensions/theme_extension.dart';
+import 'package:money_mate/core/localization/app_localizations.dart';
 import 'package:money_mate/features/reports/cubit/report_state.dart';
 
 class ExpenseDonutChart extends StatelessWidget {
@@ -68,7 +69,7 @@ class ExpenseDonutChart extends StatelessWidget {
                         radius: isSelected ? 38 : 32,
                         showTitle: showInlineTitle,
                         title: '${item.percentage.toStringAsFixed(0)}%',
-                        titleStyle: TextStyle(
+                        titleStyle: const TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
                           color: Colors.white,
@@ -102,12 +103,18 @@ class ExpenseDonutChart extends StatelessWidget {
                 children: [
                   Text(
                     selectedItem != null
-                        ? selectedItem.categoryName.toUpperCase()
-                        : 'TOTAL SPENT',
+                        ? context
+                              .trCategory(
+                                selectedItem.categoryId,
+                                selectedItem.categoryName,
+                              )
+                              .toUpperCase()
+                        : context.tr('total_spent'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 10,
+                      height: 1.3,
                       fontWeight: FontWeight.bold,
                       letterSpacing: 0.6,
                       color: context.textSecondary,
@@ -159,6 +166,8 @@ class _SelectedSliceBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final label = context.trCategory(item.categoryId, item.categoryName);
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
@@ -186,9 +195,10 @@ class _SelectedSliceBadge extends StatelessWidget {
           ),
           const SizedBox(width: 5),
           Text(
-            '${item.categoryName} (${item.percentage.toStringAsFixed(0)}%)',
+            '$label (${item.percentage.toStringAsFixed(0)}%)',
             style: TextStyle(
               fontSize: 11,
+              height: 1.3,
               fontWeight: FontWeight.bold,
               color: context.textPrimary,
             ),

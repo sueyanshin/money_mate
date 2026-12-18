@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:money_mate/core/extensions/snackbar_extension.dart';
 import 'package:money_mate/core/extensions/theme_extension.dart';
+import 'package:money_mate/core/localization/app_localizations.dart';
+import 'package:money_mate/core/localization/locale_cubit.dart';
 import 'package:money_mate/features/category/cubit/category_cubit.dart';
 import 'package:money_mate/features/category/cubit/category_state.dart';
 import 'package:money_mate/features/category/pages/add_category_bottom_sheet.dart';
@@ -14,18 +16,20 @@ import 'package:money_mate/widgets/primary_button.dart';
 import 'package:money_mate/widgets/segment_tab.dart';
 
 class ManageCategoriesPage extends StatelessWidget {
-  const new({super.key});
+  const ManageCategoriesPage({super.key});
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) => sl<CategoryCubit>(),
-      child: _ManageCategoriesView(),
+      child: const _ManageCategoriesView(),
     );
   }
 }
 
 class _ManageCategoriesView extends StatefulWidget {
+  const _ManageCategoriesView();
+
   @override
   State<_ManageCategoriesView> createState() => _ManageCategoriesViewState();
 }
@@ -38,25 +42,31 @@ class _ManageCategoriesViewState extends State<_ManageCategoriesView> {
     CategoryModel category,
   ) async {
     final categoryCubit = context.read<CategoryCubit>();
+    final langCode = context.read<LocaleCubit>().state.languageCode;
+    final isMy = langCode == 'my';
 
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Delete Category'),
-        content: Text(
-          'Delete ${category.name}? Existing transactions using this category will keep their history.',
+        title: Text(AppStrings.translate(langCode, 'delete_category')),
+        content: SingleChildScrollView(
+          child: Text(
+            isMy
+                ? '"${category.name}" အမျိုးအစားကို ဖျက်မည်လား? ဤအမျိုးအစားဖြင့် မှတ်တမ်းတင်ထားပြီးသော ငွေစာရင်းများ ဆက်လက်ကျန်ရှိနေပါမည်။'
+                : 'Delete "${category.name}"? Existing transactions using this category will keep their history.',
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
             style: TextButton.styleFrom(foregroundColor: context.textSecondary),
-            child: const Text('Cancel'),
+            child: Text(AppStrings.translate(langCode, 'cancel')),
           ),
           PrimaryButton(
             backgroundColor: context.expenseBg,
             foregroundColor: context.expenseAccent,
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            label: 'Delete',
+            label: AppStrings.translate(langCode, 'delete'),
           ),
         ],
       ),
@@ -64,16 +74,22 @@ class _ManageCategoriesViewState extends State<_ManageCategoriesView> {
     if (confirmed == true) {
       await categoryCubit.deleteCategory(category);
       if (context.mounted) {
-        context.showSnackBar("${category.name} deleted");
+        context.showSnackBar(
+          isMy
+              ? '"${category.name}" ဖျက်ပြီးပါပြီ'
+              : '"${category.name}" deleted',
+        );
       }
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final isMy = context.watch<LocaleCubit>().isMyanmar;
+
     return Scaffold(
       appBar: AppBar(
-        title: Text('Manage Categories'),
+        title: Text(context.tr('manage_categories')),
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 12.0),
@@ -82,17 +98,16 @@ class _ManageCategoriesViewState extends State<_ManageCategoriesView> {
                 context,
                 initialType: _selectedType,
               ),
-              icon: Icon(Icons.add),
+              icon: const Icon(Icons.add),
               style: IconButton.styleFrom(foregroundColor: Colors.white),
             ),
           ),
         ],
       ),
-
       body: BlocBuilder<CategoryCubit, CategoryState>(
         builder: (context, state) {
           if (state is CategoryLoading || state is CategoryInitial) {
-            return LoadingView();
+            return const LoadingView();
           }
 
           if (state is CategoryError) {
@@ -111,6 +126,7 @@ class _ManageCategoriesViewState extends State<_ManageCategoriesView> {
           final defaultCategories = categories
               .where((c) => c.isDefault)
               .toList();
+
           return Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
             child: Column(
@@ -125,7 +141,8 @@ class _ManageCategoriesViewState extends State<_ManageCategoriesView> {
                     children: [
                       Expanded(
                         child: SegmentTab(
-                          label: 'Expense (${loaded.expenseCategories.length})',
+                          label:
+                              "${context.tr('expense')} (${loaded.expenseCategories.length})",
                           isSelected: _selectedType == TransactionType.expense,
                           onTap: () {
                             setState(() {
@@ -136,7 +153,8 @@ class _ManageCategoriesViewState extends State<_ManageCategoriesView> {
                       ),
                       Expanded(
                         child: SegmentTab(
-                          label: 'Income (${loaded.incomeCategories.length})',
+                          label:
+                              "${context.tr('income')} (${loaded.incomeCategories.length})",
                           isSelected: _selectedType == TransactionType.income,
                           onTap: () {
                             setState(() {
@@ -151,14 +169,13 @@ class _ManageCategoriesViewState extends State<_ManageCategoriesView> {
                 Expanded(
                   child: ListView(
                     padding: .fromLTRB(0, 16, 0, 32),
-
                     children: [
-                      // Custom categories section
+                      // Custom Categories Section
                       Row(
                         mainAxisAlignment: .spaceBetween,
                         children: [
                           Text(
-                            'Custom Categories',
+                            context.tr('custom_categories'),
                             style: TextStyle(
                               fontSize: 15,
                               fontWeight: .bold,
@@ -166,7 +183,9 @@ class _ManageCategoriesViewState extends State<_ManageCategoriesView> {
                             ),
                           ),
                           Text(
-                            '${customCategories.length} created',
+                            isMy
+                                ? '${customCategories.length} ခု ဖန်တီးထားသည်'
+                                : '${customCategories.length} created',
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: .bold,
@@ -175,14 +194,13 @@ class _ManageCategoriesViewState extends State<_ManageCategoriesView> {
                           ),
                         ],
                       ),
-
                       const SizedBox(height: 10),
 
                       if (customCategories.isEmpty)
                         EmptyView(
                           icon: Icons.category_outlined,
-                          title: 'No custom categories yet',
-                          message: 'Tap + at the top right to create your own category',
+                          title: context.tr('no_custom_categories'),
+                          message: context.tr('no_custom_categories_sub'),
                         )
                       else
                         Container(
@@ -196,7 +214,7 @@ class _ManageCategoriesViewState extends State<_ManageCategoriesView> {
                             shrinkWrap: true,
                             physics: const NeverScrollableScrollPhysics(),
                             itemCount: customCategories.length,
-                            separatorBuilder: (_, _) => Divider(
+                            separatorBuilder: (_, __) => Divider(
                               height: 1,
                               indent: 66,
                               endIndent: 16,
@@ -217,12 +235,13 @@ class _ManageCategoriesViewState extends State<_ManageCategoriesView> {
                           ),
                         ),
                       const SizedBox(height: 22),
-                      // built in default categories section
+
+                      // Built-in Default Categories Section
                       Row(
                         mainAxisAlignment: .spaceBetween,
                         children: [
                           Text(
-                            'Default Categories',
+                            context.tr('default_categories'),
                             style: TextStyle(
                               fontSize: 15,
                               fontWeight: .bold,
@@ -230,7 +249,7 @@ class _ManageCategoriesViewState extends State<_ManageCategoriesView> {
                             ),
                           ),
                           Text(
-                            'Built-in',
+                            context.tr('built_in'),
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: .bold,
@@ -252,7 +271,7 @@ class _ManageCategoriesViewState extends State<_ManageCategoriesView> {
                           shrinkWrap: true,
                           itemCount: defaultCategories.length,
                           physics: const NeverScrollableScrollPhysics(),
-                          separatorBuilder: (_, _) => Divider(
+                          separatorBuilder: (_, __) => Divider(
                             height: 1,
                             indent: 66,
                             endIndent: 16,
@@ -281,7 +300,12 @@ class _CategoryManageTile extends StatelessWidget {
   final VoidCallback? onEdit;
   final VoidCallback? onDelete;
 
-  const new({required this.category, this.onEdit, this.onDelete});
+  const _CategoryManageTile({
+    required this.category,
+    this.onEdit,
+    this.onDelete,
+  });
+
   @override
   Widget build(BuildContext context) {
     final badgeColor = Color(category.colorValue);
@@ -301,7 +325,7 @@ class _CategoryManageTile extends StatelessWidget {
           const SizedBox(width: 12),
           Expanded(
             child: Text(
-              category.name,
+              context.trCategory(category.id, category.name),
               style: TextStyle(
                 fontSize: 15,
                 fontWeight: .w600,
@@ -326,7 +350,7 @@ class _CategoryManageTile extends StatelessWidget {
                   ),
                   const SizedBox(width: 4),
                   Text(
-                    'Default',
+                    context.tr('default_badge'),
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: .w600,
@@ -342,7 +366,7 @@ class _CategoryManageTile extends StatelessWidget {
               children: [
                 IconButton(
                   onPressed: onEdit,
-                  tooltip: 'Edit',
+                  tooltip: context.tr('edit'),
                   icon: Icon(
                     Icons.edit_outlined,
                     size: 20,
@@ -351,7 +375,7 @@ class _CategoryManageTile extends StatelessWidget {
                 ),
                 IconButton(
                   onPressed: onDelete,
-                  tooltip: 'Delete',
+                  tooltip: context.tr('delete'),
                   icon: Icon(
                     Icons.delete_outlined,
                     size: 20,

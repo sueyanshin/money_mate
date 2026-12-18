@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:money_mate/core/extensions/snackbar_extension.dart';
 import 'package:money_mate/core/extensions/theme_extension.dart';
+import 'package:money_mate/core/localization/app_localizations.dart';
+import 'package:money_mate/core/localization/locale_cubit.dart';
 import 'package:money_mate/features/category/cubit/category_cubit.dart';
 import 'package:money_mate/models/category_model.dart';
 import 'package:money_mate/widgets/primary_button.dart';
@@ -11,7 +13,11 @@ class AddCategoryBottomSheet extends StatefulWidget {
   final TransactionType initialType;
   final CategoryModel? existingCategory;
 
-  const new({super.key, required this.initialType, this.existingCategory});
+  const AddCategoryBottomSheet({
+    super.key,
+    required this.initialType,
+    this.existingCategory,
+  });
 
   static Future<void> show(
     BuildContext context, {
@@ -19,6 +25,7 @@ class AddCategoryBottomSheet extends StatefulWidget {
     CategoryModel? existingCategory,
   }) {
     final categoryCubit = context.read<CategoryCubit>();
+    final localeCubit = context.read<LocaleCubit>();
 
     return showModalBottomSheet(
       isDismissible: true,
@@ -26,11 +33,14 @@ class AddCategoryBottomSheet extends StatefulWidget {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      shape: RoundedRectangleBorder(
+      shape: const RoundedRectangleBorder(
         borderRadius: .vertical(top: .circular(24)),
       ),
-      builder: (_) => BlocProvider.value(
-        value: categoryCubit,
+      builder: (_) => MultiBlocProvider(
+        providers: [
+          BlocProvider.value(value: categoryCubit),
+          BlocProvider.value(value: localeCubit),
+        ],
         child: AddCategoryBottomSheet(
           initialType: existingCategory?.type ?? initialType,
           existingCategory: existingCategory,
@@ -115,10 +125,7 @@ class _AddCategoryBottomSheetState extends State<AddCategoryBottomSheet> {
 
   Future<void> saveCategory() async {
     final name = _nameController.text.trim();
-
-    if (name.isEmpty) {
-      return;
-    }
+    if (name.isEmpty) return;
 
     setState(() {
       _isSaving = true;
@@ -165,9 +172,8 @@ class _AddCategoryBottomSheetState extends State<AddCategoryBottomSheet> {
         child: Column(
           mainAxisSize: .min,
           crossAxisAlignment: .start,
-
           children: [
-            // Drag handle
+            // Drag Handle
             Center(
               child: Container(
                 width: 40,
@@ -180,13 +186,15 @@ class _AddCategoryBottomSheetState extends State<AddCategoryBottomSheet> {
               ),
             ),
 
-            // Title & live preview badge
+            // Title & Live Preview Badge
             Row(
               mainAxisAlignment: .spaceBetween,
               children: [
                 Text(
-                  _isEditing ? "Edit Category" : "New Category",
-                  style: TextStyle(fontSize: 18, fontWeight: .bold),
+                  _isEditing
+                      ? context.tr('edit_category')
+                      : context.tr('new_category'),
+                  style: const TextStyle(fontSize: 18, fontWeight: .bold),
                 ),
                 Container(
                   padding: const .all(10),
@@ -200,18 +208,18 @@ class _AddCategoryBottomSheetState extends State<AddCategoryBottomSheet> {
             ),
             const SizedBox(height: 16),
 
-            // Type toggle (expense/income)
+            // Type Toggle (Expense / Income)
             SegmentedButton<TransactionType>(
-              segments: const [
+              segments: [
                 ButtonSegment(
                   value: TransactionType.expense,
-                  label: Text('Expense'),
-                  icon: Icon(Icons.arrow_circle_up),
+                  label: Text(context.tr('expense')),
+                  icon: const Icon(Icons.arrow_circle_up),
                 ),
                 ButtonSegment(
                   value: TransactionType.income,
-                  label: Text('Income'),
-                  icon: Icon(Icons.arrow_circle_down),
+                  label: Text(context.tr('income')),
+                  icon: const Icon(Icons.arrow_circle_down),
                 ),
               ],
               selected: {_selectedType},
@@ -228,26 +236,25 @@ class _AddCategoryBottomSheetState extends State<AddCategoryBottomSheet> {
             PrimaryTextField(
               isEnable: !_isSaving,
               controller: _nameController,
-              label: "Category Name",
+              label: context.tr('category_name'),
               hint: "e.g. Coffee, Rent, Freelance",
               prefixIcon: _selectedIcon,
             ),
 
             const SizedBox(height: 20),
 
-            // Color picker
+            // Color Picker
             Text(
-              "Select Color",
-              style: TextStyle(fontSize: 14, fontWeight: .bold),
+              context.tr('select_color'),
+              style: const TextStyle(fontSize: 14, fontWeight: .bold),
             ),
             const SizedBox(height: 10),
             SizedBox(
               height: 44,
-
               child: ListView.separated(
                 scrollDirection: .horizontal,
                 itemCount: _presetColors.length,
-                separatorBuilder: (_, _) => const SizedBox(width: 12),
+                separatorBuilder: (_, __) => const SizedBox(width: 12),
                 itemBuilder: (context, index) {
                   final colorVal = _presetColors[index];
                   final isSelected = colorVal == _selectedColorValue;
@@ -258,7 +265,6 @@ class _AddCategoryBottomSheetState extends State<AddCategoryBottomSheet> {
                         _selectedColorValue = colorVal;
                       });
                     },
-
                     child: Container(
                       width: 40,
                       height: 40,
@@ -289,19 +295,18 @@ class _AddCategoryBottomSheetState extends State<AddCategoryBottomSheet> {
 
             const SizedBox(height: 20),
 
-            // Icon picker
-            const Text(
-              "Select Icon",
-              style: TextStyle(fontSize: 14, fontWeight: .bold),
+            // Icon Picker
+            Text(
+              context.tr('select_icon'),
+              style: const TextStyle(fontSize: 14, fontWeight: .bold),
             ),
             const SizedBox(height: 10),
 
             GridView.builder(
               padding: .zero,
               shrinkWrap: true,
-              physics: NeverScrollableScrollPhysics(),
+              physics: const NeverScrollableScrollPhysics(),
               itemCount: _presetIcons.length,
-
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 5,
                 mainAxisSpacing: 10,
@@ -340,7 +345,7 @@ class _AddCategoryBottomSheetState extends State<AddCategoryBottomSheet> {
             ),
             const SizedBox(height: 24),
 
-            // Create Button
+            // Create / Update Button
             ValueListenableBuilder(
               valueListenable: _nameController,
               builder: (context, value, _) {
@@ -350,8 +355,10 @@ class _AddCategoryBottomSheetState extends State<AddCategoryBottomSheet> {
                   width: double.infinity,
                   child: PrimaryButton(
                     label: _isSaving
-                        ? "Saving..."
-                        : (_isEditing ? 'Update Category' : 'Create Category'),
+                        ? context.tr('saving')
+                        : (_isEditing
+                              ? context.tr('update_category')
+                              : context.tr('create_category')),
                     onPressed: isDisabled ? null : saveCategory,
                   ),
                 );

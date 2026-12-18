@@ -4,6 +4,7 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:money_mate/core/extensions/theme_extension.dart';
+import 'package:money_mate/core/localization/app_localizations.dart';
 import 'package:money_mate/core/theme/app_colors.dart';
 
 class App extends StatefulWidget {
@@ -72,7 +73,7 @@ class _AppState extends State<App> {
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
         shape: const CircleBorder(),
-        tooltip: 'Add new',
+        tooltip: context.tr('add_transaction'),
         elevation: 2,
         child: const Icon(Icons.add),
       ),
@@ -93,7 +94,7 @@ class _AppState extends State<App> {
               context: context,
               unselectedIcon: Icons.dashboard_outlined,
               selectedIcon: Icons.dashboard_rounded,
-              label: 'Home',
+              label: context.tr('nav_home'),
               index: 0,
               onPressed: _onTap,
             ),
@@ -101,7 +102,7 @@ class _AppState extends State<App> {
               context: context,
               unselectedIcon: Icons.receipt_long_outlined,
               selectedIcon: Icons.receipt_long_rounded,
-              label: 'Transactions',
+              label: context.tr('nav_transactions'),
               index: 1,
               onPressed: _onTap,
             ),
@@ -110,7 +111,7 @@ class _AppState extends State<App> {
               context: context,
               unselectedIcon: Icons.bar_chart_outlined,
               selectedIcon: Icons.bar_chart_rounded,
-              label: 'Reports',
+              label: context.tr('nav_reports'),
               index: 2,
               onPressed: _onTap,
             ),
@@ -118,7 +119,7 @@ class _AppState extends State<App> {
               context: context,
               unselectedIcon: Icons.person_outlined,
               selectedIcon: Icons.person_rounded,
-              label: 'Profile',
+              label: context.tr('nav_profile'),
               index: 3,
               onPressed: _onTap,
             ),
@@ -158,7 +159,8 @@ class _AppState extends State<App> {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: 11,
+                fontSize: 10.5,
+                height: 1.25,
                 color: color,
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
               ),
@@ -179,19 +181,19 @@ class _OfflineBanner extends StatelessWidget {
       width: double.infinity,
       color: Colors.orange.shade800,
       padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 16),
-      child: const SafeArea(
+      child: SafeArea(
         bottom: false,
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.wifi_off, color: Colors.white, size: 14),
-            SizedBox(width: 8),
+            const Icon(Icons.wifi_off, color: Colors.white, size: 14),
+            const SizedBox(width: 8),
             Flexible(
               child: Text(
-                'You are offline. Changes will sync automatically.',
+                context.tr('offline_banner'),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: Colors.white, fontSize: 12),
+                style: const TextStyle(color: Colors.white, fontSize: 12),
               ),
             ),
           ],

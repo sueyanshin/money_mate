@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:money_mate/core/theme/app_colors.dart';
+import 'package:money_mate/core/extensions/theme_extension.dart';
+import 'package:money_mate/core/localization/app_localizations.dart';
 
 class ErrorView extends StatelessWidget {
-  const new({super.key, this.errorMessage, this.onRetry});
-  // final String? errorMessage;
+  const ErrorView({super.key, this.errorMessage, this.onRetry});
   final String? errorMessage;
   final VoidCallback? onRetry;
 
@@ -20,16 +20,26 @@ class ErrorView extends StatelessWidget {
               mainAxisSize: .min,
               mainAxisAlignment: .center,
               children: [
-                Icon(Icons.error_outline, color: AppColors.expense, size: 56),
+                Icon(
+                  Icons.error_outline,
+                  color: context.expenseAccent,
+                  size: 56,
+                ),
                 const SizedBox(height: 12),
                 Text(
-                  errorMessage ?? "Something went wrong",
+                  errorMessage ?? context.tr('something_went_wrong'),
                   textAlign: .center,
-                  style: theme.textTheme.titleLarge!.copyWith(fontSize: 20),
+                  style: theme.textTheme.titleLarge!.copyWith(
+                    fontSize: 18,
+                    height: 1.35,
+                  ),
                 ),
-                // Text(errorMessage ?? "Try again!", textAlign: .center),
                 if (onRetry != null) ...[
-                  TextButton(onPressed: onRetry, child: Text('Try again')),
+                  const SizedBox(height: 8),
+                  TextButton(
+                    onPressed: onRetry,
+                    child: Text(context.tr('try_again')),
+                  ),
                 ],
               ],
             ),

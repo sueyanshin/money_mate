@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:money_mate/core/extensions/snackbar_extension.dart';
 import 'package:money_mate/core/extensions/theme_extension.dart';
+import 'package:money_mate/core/localization/app_localizations.dart';
+import 'package:money_mate/core/localization/locale_cubit.dart';
 import 'package:money_mate/core/theme/app_colors.dart';
 import 'package:money_mate/features/transactions/cubit/transactions_cubit.dart';
 import 'package:money_mate/models/category_model.dart';
@@ -11,10 +13,11 @@ import 'package:money_mate/models/transaction_model.dart';
 
 class TransactionDetailSheet extends StatelessWidget {
   final TransactionModel transaction;
-  const new({super.key, required this.transaction});
+  const TransactionDetailSheet({super.key, required this.transaction});
 
   static Future<void> show(BuildContext context, TransactionModel transaction) {
     final transactionCubit = context.read<TransactionsCubit>();
+    final localeCubit = context.read<LocaleCubit>();
 
     return showModalBottomSheet(
       context: context,
@@ -25,36 +28,40 @@ class TransactionDetailSheet extends StatelessWidget {
       shape: const RoundedRectangleBorder(
         borderRadius: .vertical(top: .circular(24)),
       ),
-      builder: (_) => BlocProvider.value(
-        value: transactionCubit,
+      builder: (_) => MultiBlocProvider(
+        providers: [
+          BlocProvider.value(value: transactionCubit),
+          BlocProvider.value(value: localeCubit),
+        ],
         child: TransactionDetailSheet(transaction: transaction),
       ),
     );
   }
 
   Future<void> _onDelete(BuildContext context) async {
-    final confirmed = await showDialog(
+    final langCode = context.read<LocaleCubit>().state.languageCode;
+    final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text('Delete Transaction'),
-        content: Text(
-          'Are you sure you want to delete this transaction? This cannot be undone.',
+        title: Text(AppStrings.translate(langCode, 'delete_transaction')),
+        content: SingleChildScrollView(
+          child: Text(
+            AppStrings.translate(langCode, 'delete_transaction_confirm'),
+          ),
         ),
-
         actions: [
           TextButton(
             onPressed: () => dialogContext.pop(false),
             style: TextButton.styleFrom(foregroundColor: context.textSecondary),
-            child: const Text('Cancel'),
+            child: Text(AppStrings.translate(langCode, 'cancel')),
           ),
-
           TextButton(
             onPressed: () => dialogContext.pop(true),
             style: TextButton.styleFrom(
               backgroundColor: context.expenseBg,
               foregroundColor: context.expenseAccent,
             ),
-            child: const Text('Delete'),
+            child: Text(AppStrings.translate(langCode, 'delete')),
           ),
         ],
       ),
@@ -64,7 +71,9 @@ class TransactionDetailSheet extends StatelessWidget {
       await context.read<TransactionsCubit>().deleteTransaction(transaction.id);
       if (context.mounted) {
         context.pop();
-        context.showSnackBar('Transaction deleted');
+        context.showSnackBar(
+          AppStrings.translate(langCode, 'transaction_deleted'),
+        );
       }
     }
   }
@@ -100,7 +109,7 @@ class TransactionDetailSheet extends StatelessWidget {
               ),
             ),
 
-            // category  icon
+            // Category Icon
             Container(
               width: 60,
               height: 60,
@@ -135,14 +144,12 @@ class TransactionDetailSheet extends StatelessWidget {
             // Type
             Container(
               padding: .symmetric(horizontal: 10, vertical: 4),
-
               decoration: BoxDecoration(
                 color: isExpense ? context.expenseBg : context.incomeBg,
                 borderRadius: .circular(20),
               ),
               child: Text(
-                isExpense ? "Expense" : "Income",
-
+                isExpense ? context.tr('expense') : context.tr('income'),
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: .bold,
@@ -152,6 +159,7 @@ class TransactionDetailSheet extends StatelessWidget {
             ),
 
             const SizedBox(height: 16),
+
             // Amount
             Text(
               '${isExpense ? '-' : '+'} $formattedAmount ks',
@@ -165,16 +173,19 @@ class TransactionDetailSheet extends StatelessWidget {
             const Divider(height: 1),
             const SizedBox(height: 16),
 
-            // Detials Row
+            // Details Rows
             _DetailRow(
               icon: Icons.category_outlined,
-              label: 'Category',
-              value: transaction.categoryName,
+              label: context.tr('category'),
+              value: context.trCategory(
+                transaction.categoryId,
+                transaction.categoryName,
+              ),
             ),
             const SizedBox(height: 12),
             _DetailRow(
               icon: Icons.calendar_today_outlined,
-              label: 'Date & Time',
+              label: context.tr('date_and_time'),
               value: DateFormat('MMM d, yyyy • h:mm a')
                   .format(transaction.dateTime),
             ),
@@ -182,7 +193,7 @@ class TransactionDetailSheet extends StatelessWidget {
               const SizedBox(height: 12),
               _DetailRow(
                 icon: Icons.note_outlined,
-                label: "Note",
+                label: context.tr('note'),
                 value: transaction.note!,
               ),
             ],
@@ -193,8 +204,8 @@ class TransactionDetailSheet extends StatelessWidget {
                 Expanded(
                   child: OutlinedButton.icon(
                     onPressed: () => _onDelete(context),
-                    icon: Icon(Icons.delete_outline, size: 20),
-                    label: const Text('Delete'),
+                    icon: const Icon(Icons.delete_outline, size: 20),
+                    label: Text(context.tr('delete')),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: context.expenseAccent,
                       backgroundColor: context.expenseBg,
@@ -212,8 +223,8 @@ class TransactionDetailSheet extends StatelessWidget {
                 Expanded(
                   child: OutlinedButton.icon(
                     onPressed: () => _onEdit(context),
-                    icon: Icon(Icons.edit_outlined, size: 20),
-                    label: const Text('Edit'),
+                    icon: const Icon(Icons.edit_outlined, size: 20),
+                    label: Text(context.tr('edit')),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.onPrimary,
                       backgroundColor: AppColors.primary,
@@ -238,18 +249,21 @@ class _DetailRow extends StatelessWidget {
   final IconData icon;
   final String label;
   final String value;
-  const new({required this.icon, required this.label, required this.value});
+  const _DetailRow({
+    required this.icon,
+    required this.label,
+    required this.value,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Row(
-      mainAxisAlignment: .start,
+      crossAxisAlignment: .start,
       children: [
         Icon(icon, size: 18, color: context.textSecondary),
         const SizedBox(width: 10),
-
         SizedBox(
-          width: 90,
+          width: 105,
           child: Text(
             label,
             style: TextStyle(fontSize: 13, color: context.textSecondary),

@@ -3,11 +3,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:money_mate/core/extensions/theme_extension.dart';
+import 'package:money_mate/core/localization/app_localizations.dart';
 import 'package:money_mate/core/theme/app_colors.dart';
 import 'package:money_mate/features/profile/cubit/profile_cubit.dart';
-import 'package:money_mate/features/transactions/widgets/transaction_detail_sheet.dart';
 import 'package:money_mate/features/transactions/cubit/transactions_cubit.dart';
 import 'package:money_mate/features/transactions/cubit/transactions_state.dart';
+import 'package:money_mate/features/transactions/widgets/transaction_detail_sheet.dart';
 import 'package:money_mate/main.dart';
 import 'package:money_mate/services/auth_service.dart';
 import 'package:money_mate/widgets/empty_view.dart';
@@ -16,13 +17,13 @@ import 'package:money_mate/widgets/loading_view.dart';
 import 'package:money_mate/widgets/transaction_row.dart';
 
 class HomePage extends StatelessWidget {
-  const new({super.key});
+  const HomePage({super.key});
 
-  String _getGreeting() {
+  String _getGreetingKey() {
     final hour = DateTime.now().hour;
-    if (hour < 12) return 'Good Morning';
-    if (hour < 17) return 'Good Afternoon';
-    return 'Good Evening';
+    if (hour < 12) return 'greeting_morning';
+    if (hour < 17) return 'greeting_afternoon';
+    return 'greeting_evening';
   }
 
   @override
@@ -42,7 +43,7 @@ class HomePage extends StatelessWidget {
           children: [
             Image.asset("assets/images/money-mate.png", width: 38),
             const SizedBox(width: 12),
-            Text("Money Mate"),
+            const Text("Money Mate"),
           ],
         ),
       ),
@@ -50,7 +51,7 @@ class HomePage extends StatelessWidget {
         child: BlocBuilder<TransactionsCubit, TransactionsState>(
           builder: (context, state) {
             if (state is TransactionsLoading || state is TransactionsInitial) {
-              return LoadingView();
+              return const LoadingView();
             }
             if (state is TransactionError) {
               return ErrorView(errorMessage: state.message);
@@ -69,7 +70,7 @@ class HomePage extends StatelessWidget {
                       crossAxisAlignment: .start,
                       children: [
                         Text(
-                          "${_getGreeting()}, $displayName",
+                          "${context.tr(_getGreetingKey())}, $displayName",
                           style: TextStyle(
                             fontSize: 17,
                             fontWeight: .bold,
@@ -77,7 +78,13 @@ class HomePage extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 2),
-                        Text('Here is your financial overview.'),
+                        Text(
+                          context.tr('financial_overview'),
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: context.textSecondary,
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -90,9 +97,6 @@ class HomePage extends StatelessWidget {
                     child: Container(
                       padding: .all(20),
                       decoration: BoxDecoration(
-                        color: context.isDark
-                            ? const Color(0xFF34D399)
-                            : AppColors.primary,
                         gradient: LinearGradient(
                           colors: context.isDark
                               ? [
@@ -103,7 +107,6 @@ class HomePage extends StatelessWidget {
                                   AppColors.primary,
                                   AppColors.primary.withValues(alpha: 0.85),
                                 ],
-
                           begin: .topLeft,
                           end: .bottomRight,
                         ),
@@ -123,8 +126,8 @@ class HomePage extends StatelessWidget {
                             mainAxisAlignment: .spaceBetween,
                             children: [
                               Text(
-                                'Total Balance',
-                                style: TextStyle(
+                                context.tr('total_balance'),
+                                style: const TextStyle(
                                   fontSize: 13,
                                   fontWeight: .w500,
                                   color: Colors.white,
@@ -142,7 +145,7 @@ class HomePage extends StatelessWidget {
                                 child: Text(
                                   DateFormat('MMMM yyyy')
                                       .format(DateTime.now()),
-                                  style: TextStyle(
+                                  style: const TextStyle(
                                     fontSize: 11,
                                     fontWeight: .w600,
                                     color: Colors.white,
@@ -157,7 +160,7 @@ class HomePage extends StatelessWidget {
                             child: Text(
                               '${currencyFormat.format(loaded.totalBalance)} ks',
                               maxLines: 1,
-                              style: TextStyle(
+                              style: const TextStyle(
                                 fontSize: 30,
                                 fontWeight: .bold,
                                 color: Colors.white,
@@ -178,7 +181,7 @@ class HomePage extends StatelessWidget {
                               children: [
                                 Expanded(
                                   child: _HeroStatItem(
-                                    label: "Income \n(This month)",
+                                    label: context.tr('income_this_month'),
                                     amount:
                                         '${currencyFormat.format(loaded.currentMonthIncome)} ks',
                                     icon: Icons.arrow_downward_outlined,
@@ -194,7 +197,7 @@ class HomePage extends StatelessWidget {
                                 ),
                                 Expanded(
                                   child: _HeroStatItem(
-                                    label: 'Expense\n(This month)',
+                                    label: context.tr('expense_this_month'),
                                     amount:
                                         "${currencyFormat.format(loaded.currentMonthExpense)} ks",
                                     icon: Icons.arrow_upward_outlined,
@@ -219,7 +222,7 @@ class HomePage extends StatelessWidget {
                       mainAxisAlignment: .spaceBetween,
                       children: [
                         Text(
-                          "Recent Transactions",
+                          context.tr('recent_transactions'),
                           style: TextStyle(
                             fontSize: 17,
                             fontWeight: .bold,
@@ -229,7 +232,7 @@ class HomePage extends StatelessWidget {
                         TextButton(
                           onPressed: () => context.go("/transactions"),
                           child: Text(
-                            "See All",
+                            context.tr('see_all'),
                             style: TextStyle(
                               fontSize: 13,
                               color: context.textSecondary,
@@ -241,26 +244,23 @@ class HomePage extends StatelessWidget {
                   ),
                 ),
 
-                // recent transaction list
+                // Recent Transaction List
                 if (recent.isEmpty)
-                  SliverToBoxAdapter(
+                  const SliverToBoxAdapter(
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                      padding: EdgeInsets.symmetric(horizontal: 16.0),
                       child: EmptyView(),
                     ),
                   )
                 else
                   SliverPadding(
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 90),
-
                     sliver: SliverToBoxAdapter(
                       child: Container(
                         decoration: BoxDecoration(
                           color: context.cardBg,
                           borderRadius: .circular(18),
-                          border: context.isDark
-                              ? Border.all(color: context.borderColor)
-                              : null,
+                          border: Border.all(color: context.borderColor),
                           boxShadow: [
                             BoxShadow(
                               color: Colors.black.withValues(alpha: 0.02),
@@ -272,8 +272,8 @@ class HomePage extends StatelessWidget {
                         child: ListView.separated(
                           padding: .zero,
                           shrinkWrap: true,
-                          physics: NeverScrollableScrollPhysics(),
-                          separatorBuilder: (_, _) => Divider(
+                          physics: const NeverScrollableScrollPhysics(),
+                          separatorBuilder: (_, __) => Divider(
                             height: 1,
                             indent: 68,
                             endIndent: 16,
@@ -310,7 +310,7 @@ class _HeroStatItem extends StatelessWidget {
   final Color iconBgColor;
   final Color iconColor;
 
-  const new({
+  const _HeroStatItem({
     required this.label,
     required this.amount,
     required this.icon,
@@ -339,6 +339,7 @@ class _HeroStatItem extends StatelessWidget {
                 style: TextStyle(
                   color: Colors.white.withValues(alpha: 0.85),
                   fontSize: 11,
+                  height: 1.3,
                 ),
               ),
               const SizedBox(height: 2),

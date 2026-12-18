@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:money_mate/core/extensions/theme_extension.dart';
+import 'package:money_mate/core/localization/app_localizations.dart';
+import 'package:money_mate/core/localization/locale_cubit.dart';
 import 'package:money_mate/core/theme/app_colors.dart';
 import 'package:money_mate/features/reports/cubit/report_cubit.dart';
 import 'package:money_mate/features/reports/cubit/report_state.dart';
@@ -12,7 +14,7 @@ import 'package:money_mate/models/transaction_model.dart';
 import 'package:money_mate/widgets/segment_tab.dart';
 
 class ReportPage extends StatelessWidget {
-  const new({super.key});
+  const ReportPage({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -28,18 +30,52 @@ class ReportPage extends StatelessWidget {
             context.read<ReportCubit>().syncTransaction(state.allTransactions);
           }
         },
-        child: _ReportView(),
+        child: const _ReportView(),
       ),
     );
   }
 }
 
 class _ReportView extends StatelessWidget {
-  const new();
+  const _ReportView();
+
+  String _localizeComparison(
+    BuildContext context,
+    ReportState state,
+    bool isIncome,
+  ) {
+    final isMy = context.watch<LocaleCubit>().isMyanmar;
+    if (!isMy) {
+      return isIncome
+          ? state.incomeComparisonLabel
+          : state.expenseComparisonLabel;
+    }
+
+    if (isIncome) {
+      if (state.totalIncome == 0) return 'ဝင်ငွေ မရှိသေးပါ';
+      if (state.prevIncome <= 0) {
+        return state.period == ReportPeriod.monthly ? 'ယခုလ' : 'ယခုနှစ်';
+      }
+      final pct =
+          ((state.totalIncome - state.prevIncome) / state.prevIncome) * 100;
+      final sign = pct >= 0 ? '+' : '';
+      return '${state.previousPeriodLabel} နှင့်ယှဉ်လျှင် $sign${pct.toStringAsFixed(0)}%';
+    } else {
+      if (state.totalExpense == 0) return 'အသုံးစရိတ် မရှိသေးပါ';
+      if (state.prevExpense <= 0) {
+        return state.period == ReportPeriod.monthly ? 'ယခုလ' : 'ယခုနှစ်';
+      }
+      final pct =
+          ((state.totalExpense - state.prevExpense) / state.prevExpense) * 100;
+      final sign = pct >= 0 ? '+' : '';
+      return '${state.previousPeriodLabel} နှင့်ယှဉ်လျှင် $sign${pct.toStringAsFixed(0)}%';
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final currencyFormat = NumberFormat("#,##0.##");
+    final isMy = context.watch<LocaleCubit>().isMyanmar;
 
     return Scaffold(
       body: SafeArea(
@@ -57,18 +93,19 @@ class _ReportView extends StatelessWidget {
                       crossAxisAlignment: .start,
                       children: [
                         Text(
-                          'Financial Reports',
+                          context.tr('financial_reports'),
                           style: TextStyle(
                             fontSize: 20,
                             fontWeight: .bold,
                             color: context.textPrimary,
                           ),
                         ),
+                        const SizedBox(height: 2),
                         Text(
-                          'Understand your spending habits & monthly flow',
+                          context.tr('reports_subtitle'),
                           style: TextStyle(
                             fontSize: 13,
-                            color: AppColors.textMuted,
+                            color: context.textSecondary,
                           ),
                         ),
                       ],
@@ -76,10 +113,10 @@ class _ReportView extends StatelessWidget {
                   ),
                 ),
 
-                // Peroid selector card
+                // Period Selector Card
                 SliverToBoxAdapter(
                   child: Padding(
-                    padding: const EdgeInsets.all(16.0),
+                    padding: const EdgeInsets.symmetric(horizontal: 16.0),
                     child: Container(
                       padding: .all(14),
                       decoration: BoxDecoration(
@@ -103,7 +140,7 @@ class _ReportView extends StatelessWidget {
                                 onPressed: () {
                                   context.read<ReportCubit>().previousPeriod();
                                 },
-                                icon: Icon(Icons.chevron_left),
+                                icon: const Icon(Icons.chevron_left),
                               ),
                               Row(
                                 children: [
@@ -131,7 +168,7 @@ class _ReportView extends StatelessWidget {
                                 onPressed: () {
                                   context.read<ReportCubit>().nextPeriod();
                                 },
-                                icon: Icon(Icons.chevron_right),
+                                icon: const Icon(Icons.chevron_right),
                               ),
                             ],
                           ),
@@ -147,7 +184,7 @@ class _ReportView extends StatelessWidget {
                               children: [
                                 Expanded(
                                   child: SegmentTab(
-                                    label: 'Monthly',
+                                    label: context.tr('monthly'),
                                     isSelected:
                                         state.period == ReportPeriod.monthly,
                                     onTap: () => context
@@ -157,7 +194,7 @@ class _ReportView extends StatelessWidget {
                                 ),
                                 Expanded(
                                   child: SegmentTab(
-                                    label: 'Yearly',
+                                    label: context.tr('yearly'),
                                     isSelected:
                                         state.period == ReportPeriod.yearly,
                                     onTap: () => context
@@ -173,6 +210,7 @@ class _ReportView extends StatelessWidget {
                     ),
                   ),
                 ),
+
                 const SliverToBoxAdapter(child: SizedBox(height: 16)),
 
                 // Stacked Metric Cards (Total Income, Total Expenses, Net Savings)
@@ -183,34 +221,45 @@ class _ReportView extends StatelessWidget {
                       spacing: 12,
                       children: [
                         _ReportMetricCard(
-                          title: 'TOTAL INCOME',
+                          title: context.tr('total_income'),
                           amount: currencyFormat.format(state.totalIncome),
                           amountColor: context.incomeAccent,
                           badgeIcon: Icons.south,
                           badgeBg: context.incomeBg,
                           badgeColor: context.incomeAccent,
-                          subtitleBadge: state.incomeComparisonLabel,
+                          subtitleBadge: _localizeComparison(
+                            context,
+                            state,
+                            true,
+                          ),
                         ),
                         _ReportMetricCard(
-                          title: 'TOTAL EXPENSE',
+                          title: context.tr('total_expense'),
                           amount: currencyFormat.format(state.totalExpense),
                           amountColor: context.expenseAccent,
                           badgeIcon: Icons.north,
                           badgeBg: context.expenseBg,
                           badgeColor: context.expenseAccent,
-                          subtitleBadge: state.expenseComparisonLabel,
+                          subtitleBadge: _localizeComparison(
+                            context,
+                            state,
+                            false,
+                          ),
                         ),
-
                         _ReportMetricCard(
-                          title: 'NET SAVINGS',
+                          title: context.tr('net_savings'),
                           amount: currencyFormat.format(state.netSaving),
                           amountColor: context.textPrimary,
                           badgeIcon: Icons.savings_outlined,
                           badgeBg: context.subtleSurface,
                           badgeColor: context.textPrimary,
                           subtitleBadge: state.totalIncome > 0
-                              ? '${state.savingsRate.toStringAsFixed(0)}% saved'
-                              : 'No income recorded',
+                              ? (isMy
+                                    ? '${state.savingsRate.toStringAsFixed(0)}% စုဆောင်းနိုင်ခဲ့သည်'
+                                    : '${state.savingsRate.toStringAsFixed(0)}% saved')
+                              : (isMy
+                                    ? 'ဝင်ငွေ မှတ်တမ်းမရှိသေးပါ'
+                                    : 'No income recorded'),
                           highlightBadge: state.netSaving > 0,
                         ),
                       ],
@@ -220,13 +269,12 @@ class _ReportView extends StatelessWidget {
 
                 const SliverToBoxAdapter(child: SizedBox(height: 16)),
 
-                // Health insight banner
+                // Health Insight Banner
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: .symmetric(horizontal: 16),
                     child: Container(
                       padding: .all(16),
-
                       decoration: BoxDecoration(
                         color: context.isDark
                             ? const Color(0xFF064E3B).withValues(alpha: 0.4)
@@ -254,7 +302,7 @@ class _ReportView extends StatelessWidget {
                               crossAxisAlignment: .start,
                               children: [
                                 Text(
-                                  'HEALTH INSIGHT •',
+                                  '${context.tr('health_insight')} •',
                                   style: TextStyle(
                                     fontSize: 13,
                                     fontWeight: .bold,
@@ -265,10 +313,14 @@ class _ReportView extends StatelessWidget {
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
-                                  _buildInsightMessage(state, currencyFormat),
+                                  _buildInsightMessage(
+                                    state,
+                                    currencyFormat,
+                                    isMy: isMy,
+                                  ),
                                   style: TextStyle(
                                     fontSize: 13,
-                                    height: 1.4,
+                                    height: 1.45,
                                     color: context.isDark
                                         ? const Color(0xFFA7F3D0)
                                         : const Color(0xFF064E3B),
@@ -285,7 +337,7 @@ class _ReportView extends StatelessWidget {
 
                 const SliverToBoxAdapter(child: SizedBox(height: 16)),
 
-                // Expense category breakdown
+                // Expense Category Breakdown
                 if (breakdown.isNotEmpty)
                   SliverToBoxAdapter(
                     child: Padding(
@@ -308,7 +360,7 @@ class _ReportView extends StatelessWidget {
                                     crossAxisAlignment: .start,
                                     children: [
                                       Text(
-                                        'Expense Breakdown',
+                                        context.tr('expense_breakdown'),
                                         style: TextStyle(
                                           fontWeight: .bold,
                                           fontSize: 16,
@@ -317,9 +369,8 @@ class _ReportView extends StatelessWidget {
                                       ),
                                       const SizedBox(height: 2),
                                       Text(
-                                        'Tap segments or categories to inspect',
+                                        context.tr('tap_segments_hint'),
                                         style: TextStyle(
-                                          fontWeight: .bold,
                                           fontSize: 12,
                                           color: context.textSecondary,
                                         ),
@@ -338,7 +389,9 @@ class _ReportView extends StatelessWidget {
                                     borderRadius: .circular(12),
                                   ),
                                   child: Text(
-                                    "${breakdown.length} categories",
+                                    isMy
+                                        ? "အမျိုးအစား ${breakdown.length} ခု"
+                                        : "${breakdown.length} categories",
                                     style: TextStyle(
                                       fontSize: 11,
                                       fontWeight: .bold,
@@ -364,7 +417,7 @@ class _ReportView extends StatelessWidget {
 
                 const SliverToBoxAdapter(child: SizedBox(height: 16)),
 
-                // Category details ranked list
+                // Category Details Ranked List
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 90),
@@ -381,7 +434,7 @@ class _ReportView extends StatelessWidget {
                             mainAxisAlignment: .spaceBetween,
                             children: [
                               Text(
-                                'Category Details',
+                                context.tr('category_details'),
                                 style: TextStyle(
                                   fontSize: 16,
                                   fontWeight: .bold,
@@ -389,7 +442,7 @@ class _ReportView extends StatelessWidget {
                                 ),
                               ),
                               Text(
-                                'Ranked by volume',
+                                context.tr('ranked_by_volume'),
                                 style: TextStyle(
                                   fontSize: 12,
                                   color: context.textSecondary,
@@ -402,7 +455,7 @@ class _ReportView extends StatelessWidget {
                             Padding(
                               padding: .symmetric(vertical: 20),
                               child: Text(
-                                'No expenses recorded for this period',
+                                context.tr('no_expenses_period'),
                                 style: TextStyle(color: context.textSecondary),
                               ),
                             )
@@ -410,8 +463,8 @@ class _ReportView extends StatelessWidget {
                             ListView.separated(
                               padding: .zero,
                               shrinkWrap: true,
-                              physics: NeverScrollableScrollPhysics(),
-                              separatorBuilder: (_, _) =>
+                              physics: const NeverScrollableScrollPhysics(),
+                              separatorBuilder: (_, __) =>
                                   const SizedBox(height: 16),
                               itemCount: breakdown.length,
                               itemBuilder: (context, index) {
@@ -460,7 +513,10 @@ class _ReportView extends StatelessWidget {
                                                     .spaceBetween,
                                                 children: [
                                                   Text(
-                                                    item.categoryName,
+                                                    context.trCategory(
+                                                      item.categoryId,
+                                                      item.categoryName,
+                                                    ),
                                                     style: TextStyle(
                                                       fontSize: 14,
                                                       fontWeight: .w600,
@@ -480,13 +536,14 @@ class _ReportView extends StatelessWidget {
                                                 ],
                                               ),
                                               const SizedBox(height: 3),
-
                                               Row(
                                                 mainAxisAlignment:
                                                     .spaceBetween,
                                                 children: [
                                                   Text(
-                                                    '${item.transactionCount} ${item.transactionCount == 1 ? 'transaction' : "transactions"}',
+                                                    isMy
+                                                        ? 'ငွေစာရင်း ${item.transactionCount} ခု'
+                                                        : '${item.transactionCount} ${item.transactionCount == 1 ? 'transaction' : 'transactions'}',
                                                     style: TextStyle(
                                                       fontSize: 11,
                                                       color:
@@ -542,18 +599,33 @@ class _ReportView extends StatelessWidget {
   }
 }
 
-String _buildInsightMessage(ReportState state, NumberFormat format) {
+String _buildInsightMessage(
+  ReportState state,
+  NumberFormat format, {
+  required bool isMy,
+}) {
   if (state.totalIncome == 0 && state.totalExpense == 0) {
-    return "Record your income and expense to unlock personalized saving insights.";
+    return isMy
+        ? 'သင့်ဝင်ငွေနှင့် အသုံးစရိတ်များကို ထည့်သွင်းပြီး ငွေကြေးသုံးသပ်ချက်များကို ကြည့်ရှုပါ။'
+        : 'Record your income and expenses to unlock personalized saving insights.';
   }
   if (state.netSaving > 0) {
     final diff = state.expenseDifferenceFromPrev;
+    final pct = state.savingsRate.toStringAsFixed(0);
+    if (isMy) {
+      final comparison = (state.prevExpense > 0 && diff < 0)
+          ? ' ယခင်ကာလထက် ${format.format(diff.abs())} ks လျှော့ချသုံးစွဲနိုင်ခဲ့ပါသည်။'
+          : '';
+      return 'ကောင်းမွန်ပါသည်! ဤကာလအတွင်း သင့်ဝင်ငွေ၏ $pct% ကို စုဆောင်းနိုင်ခဲ့ပါသည်။$comparison';
+    }
     final comparison = (state.prevExpense > 0 && diff < 0)
-        ? ' Your spending is ${format.format(diff.abs())} ks below last period'
+        ? ' Your spending is ${format.format(diff.abs())} ks below last period.'
         : '';
-    return 'Great job! You have saved ${state.savingsRate.toStringAsFixed(0)}% of your income this period. $comparison';
+    return 'Great job! You have saved $pct% of your income this period.$comparison';
   }
-  return 'Your expenses exceeded your income this period. Review your top spending categories below to adjust your badget.';
+  return isMy
+      ? 'ဤကာလတွင် သင့်အသုံးစရိတ်သည် ဝင်ငွေထက် ကျော်လွန်နေပါသည်။ အောက်ပါ အသုံးစရိတ်အများဆုံး အမျိုးအစားများကို ပြန်လည်စစ်ဆေးပါ။'
+      : 'Your expenses exceeded your income this period. Review your top spending categories below to adjust your budget.';
 }
 
 class _ReportMetricCard extends StatelessWidget {

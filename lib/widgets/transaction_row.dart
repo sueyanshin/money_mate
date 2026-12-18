@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:money_mate/core/extensions/theme_extension.dart';
-import 'package:money_mate/core/theme/app_colors.dart';
+import 'package:money_mate/core/localization/app_localizations.dart';
 import 'package:money_mate/models/category_model.dart';
 import 'package:money_mate/models/transaction_model.dart';
 
@@ -11,7 +11,7 @@ class TransactionRow extends StatelessWidget {
   final VoidCallback onTap;
   final bool showMonthAndDay;
 
-  const new({
+  const TransactionRow({
     super.key,
     required this.transaction,
     required this.currencyFormat,
@@ -23,6 +23,10 @@ class TransactionRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final isExpense = transaction.type == TransactionType.expense;
     final badgeColor = Color(transaction.categoryColorValue);
+    final localizedCategory = context.trCategory(
+      transaction.categoryId,
+      transaction.categoryName,
+    );
 
     return InkWell(
       onTap: onTap,
@@ -50,7 +54,7 @@ class TransactionRow extends StatelessWidget {
             ),
             const SizedBox(width: 12),
 
-            // title & note
+            // Title & Category Chip + Note
             Expanded(
               child: Column(
                 crossAxisAlignment: .start,
@@ -65,40 +69,41 @@ class TransactionRow extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 5),
-
                   Row(
                     children: [
-                      // soft tinted category chip
-                      Container(
-                        padding: .symmetric(horizontal: 8, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: badgeColor.withValues(alpha: 0.14),
-                          borderRadius: .circular(6),
-                        ),
-                        child: Text(
-                          transaction.categoryName,
-                          maxLines: 1,
-                          overflow: .ellipsis,
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: .w600,
-                            color: badgeColor,
+                      // Soft Tinted Category Chip
+                      Flexible(
+                        flex: 0,
+                        child: Container(
+                          padding: .symmetric(horizontal: 8, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: badgeColor.withValues(alpha: 0.14),
+                            borderRadius: .circular(6),
+                          ),
+                          child: Text(
+                            localizedCategory,
+                            maxLines: 1,
+                            overflow: .ellipsis,
+                            style: TextStyle(
+                              fontSize: 11,
+                              height: 1.25,
+                              fontWeight: .w600,
+                              color: badgeColor,
+                            ),
                           ),
                         ),
                       ),
-
                       if (transaction.note != null &&
                           transaction.note!.isNotEmpty) ...[
                         const SizedBox(width: 6),
-
                         Expanded(
                           child: Text(
-                            transaction.note.toString(),
+                            transaction.note!,
                             maxLines: 1,
                             overflow: .ellipsis,
                             style: TextStyle(
                               fontSize: 12,
-                              color: AppColors.textMuted,
+                              color: context.textSecondary,
                             ),
                           ),
                         ),
@@ -109,13 +114,13 @@ class TransactionRow extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 10),
-            // (right) amount and time
+
+            // Right-aligned Amount & Time
             Column(
               crossAxisAlignment: .end,
               children: [
                 Text(
                   "${isExpense ? '-' : '+'} ${currencyFormat.format(transaction.amount)} ks",
-
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: .bold,
@@ -124,13 +129,12 @@ class TransactionRow extends StatelessWidget {
                         : context.incomeAccent,
                   ),
                 ),
-
                 const SizedBox(height: 4),
                 Text(
                   showMonthAndDay
                       ? DateFormat("MMM d").format(transaction.dateTime)
                       : DateFormat('h:mm a').format(transaction.dateTime),
-                  style: TextStyle(fontSize: 11, color: AppColors.textMuted),
+                  style: TextStyle(fontSize: 11, color: context.textSecondary),
                 ),
               ],
             ),
