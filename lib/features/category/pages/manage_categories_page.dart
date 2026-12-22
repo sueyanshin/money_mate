@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:money_mate/core/extensions/snackbar_extension.dart';
 import 'package:money_mate/core/extensions/theme_extension.dart';
 import 'package:money_mate/core/localization/app_localizations.dart';
-import 'package:money_mate/core/localization/locale_cubit.dart';
+import 'package:money_mate/core/localization/cubit/locale_cubit.dart';
 import 'package:money_mate/features/category/cubit/category_cubit.dart';
 import 'package:money_mate/features/category/cubit/category_state.dart';
 import 'package:money_mate/features/category/pages/add_category_bottom_sheet.dart';

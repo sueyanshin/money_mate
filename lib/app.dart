@@ -18,6 +18,7 @@ class App extends StatefulWidget {
 class _AppState extends State<App> {
   late final StreamSubscription<List<ConnectivityResult>> _connectivitySub;
   bool _isOffline = false;
+  Timer? _offlineBounce;
 
   @override
   void initState() {
@@ -29,17 +30,37 @@ class _AppState extends State<App> {
   }
 
   void _updateStatus(List<ConnectivityResult> results) {
-    final offline =
+    final looksOffline =
         results.isEmpty || results.every((r) => r == ConnectivityResult.none);
-
-    if (mounted && _isOffline != offline) {
-      setState(() => _isOffline = offline);
+    if (!looksOffline) {
+      _offlineBounce?.cancel();
+      if (mounted && _isOffline) {
+        setState(() {
+          _isOffline = false;
+        });
+      }
+      debugPrint('Connectivity: $results');
+      return;
     }
-    debugPrint('Connectivity: $results');
+
+    _offlineBounce?.cancel();
+    _offlineBounce = Timer(const Duration(milliseconds: 800), () async {
+      final rechecked = await Connectivity().checkConnectivity();
+      final confirmedOffline =
+          rechecked.isEmpty ||
+          rechecked.every((r) => r == ConnectivityResult.none);
+
+      if (mounted && _isOffline != confirmedOffline) {
+        setState(() {
+          _isOffline = confirmedOffline;
+        });
+      }
+    });
   }
 
   @override
   void dispose() {
+    _offlineBounce?.cancel();
     _connectivitySub.cancel();
     super.dispose();
   }

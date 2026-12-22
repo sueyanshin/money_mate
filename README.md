@@ -2,6 +2,8 @@
 
 ![MoneyMate Banner](screenshots/money-mate-banner.jpeg)
 
+[Project Presentation](https://docs.google.com/presentation/d/1cN618HjDeXDfFO-gpvu9j6XmeQ29km6550mN0CZdYRU/edit?usp=sharing)
+
 **MoneyMate** is a bilingual (**English & မြန်မာ / Burmese**) personal finance and expense tracking mobile application built with **Flutter**, **BLoC / Cubit**, and **Firebase**. Designed around **Myanmar Kyat (MMK / ks)** currency support, real-time cloud sync, interactive analytics, and adaptive **System / Light / Dark** theming, MoneyMate helps users effortlessly track and understand their daily cash flow.
 
 ---

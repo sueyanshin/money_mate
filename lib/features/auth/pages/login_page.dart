@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:money_mate/core/extensions/snackbar_extension.dart';
 import 'package:money_mate/core/extensions/theme_extension.dart';
 import 'package:money_mate/core/localization/app_localizations.dart';
-import 'package:money_mate/core/localization/locale_cubit.dart';
+import 'package:money_mate/core/localization/cubit/locale_cubit.dart';
 import 'package:money_mate/core/theme/app_colors.dart';
 import 'package:money_mate/features/auth/cubit/login_cubit.dart';
 import 'package:money_mate/features/auth/cubit/login_state.dart';

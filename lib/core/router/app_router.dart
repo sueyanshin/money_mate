@@ -84,14 +84,6 @@ class AppRouter {
               ),
             ],
           ),
-          // StatefulShellBranch(
-          //   routes: [
-          //     GoRoute(
-          //       path: '/categories',
-          //       builder: (context, state) => const ManageCategoriesPage(),
-          //     ),
-          //   ],
-          // ),
         ],
       ),
     ],

@@ -5,7 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:money_mate/core/extensions/snackbar_extension.dart';
 import 'package:money_mate/core/extensions/theme_extension.dart';
 import 'package:money_mate/core/localization/app_localizations.dart';
-import 'package:money_mate/core/localization/locale_cubit.dart';
+import 'package:money_mate/core/localization/cubit/locale_cubit.dart';
 import 'package:money_mate/core/theme/app_colors.dart';
 import 'package:money_mate/features/transactions/cubit/transactions_cubit.dart';
 import 'package:money_mate/models/category_model.dart';

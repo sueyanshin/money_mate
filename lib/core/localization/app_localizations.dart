@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:money_mate/core/localization/locale_cubit.dart';
+import 'package:money_mate/core/localization/cubit/locale_cubit.dart';
 
 class AppStrings {
   static const Map<String, Map<String, String>> _values = {
